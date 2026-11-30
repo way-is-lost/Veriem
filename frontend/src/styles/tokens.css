@@ -1,0 +1,133 @@
+:root {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --sidebar-width: 224px;
+  --topbar-height: 46px;
+}
+
+/* 1. GitHub Light */
+:root[data-theme="github-light"] {
+  --bg-canvas: #f6f8fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-inset: #f0f3f6;
+  --bg-hover: #eaeef2;
+  --border: #d0d7de;
+  --border-subtle: #e1e6eb;
+  --text-primary: #1f2328;
+  --text-secondary: #59636e;
+  --text-muted: #6e7781;
+  --accent: #0969da;
+  --accent-hover: #0550ae;
+  --accent-subtle: rgba(9, 105, 218, 0.1);
+  --accent-fg: #ffffff;
+
+  --ok: #1a7f37;
+  --ok-bg: #dafbe1;
+  --ok-border: #82e596;
+  --warn: #9a6700;
+  --warn-bg: #fff8c5;
+  --warn-border: #eac54f;
+  --danger: #cf222e;
+  --danger-bg: #ffebe9;
+  --danger-border: #ff8182;
+  --info: #0969da;
+  --info-bg: #ddf4ff;
+  --info-border: #80ccff;
+}
+
+/* 2. Catppuccin Latte */
+:root[data-theme="catppuccin-latte"] {
+  --bg-canvas: #eff1f5;
+  --bg-surface: #fcfcfd;
+  --bg-elevated: #ffffff;
+  --bg-inset: #e6e9ef;
+  --bg-hover: #dce0e8;
+  --border: #ccd0da;
+  --border-subtle: #dce0e8;
+  --text-primary: #4c4f69;
+  --text-secondary: #5c5f77;
+  --text-muted: #6c6f85;
+  --accent: #1e66f5;
+  --accent-hover: #1552cc;
+  --accent-subtle: rgba(30, 102, 245, 0.12);
+  --accent-fg: #ffffff;
+
+  --ok: #40a02b;
+  --ok-bg: rgba(64, 160, 43, 0.12);
+  --ok-border: rgba(64, 160, 43, 0.45);
+  --warn: #df8e1d;
+  --warn-bg: rgba(223, 142, 29, 0.13);
+  --warn-border: rgba(223, 142, 29, 0.45);
+  --danger: #d20f39;
+  --danger-bg: rgba(210, 15, 57, 0.12);
+  --danger-border: rgba(210, 15, 57, 0.45);
+  --info: #04a5e5;
+  --info-bg: rgba(4, 165, 229, 0.12);
+  --info-border: rgba(4, 165, 229, 0.45);
+}
+
+/* 3. Tokyo Night */
+:root[data-theme="tokyo-night"] {
+  --bg-canvas: #16161e;
+  --bg-surface: #1a1b26;
+  --bg-elevated: #24283b;
+  --bg-inset: #13141c;
+  --bg-hover: #292e42;
+  --border: #292e42;
+  --border-subtle: #222638;
+  --text-primary: #c0caf5;
+  --text-secondary: #9aa5ce;
+  --text-muted: #737aa2;
+  --accent: #7aa2f7;
+  --accent-hover: #89b4fa;
+  --accent-subtle: rgba(122, 162, 247, 0.14);
+  --accent-fg: #13141c;
+
+  --ok: #9ece6a;
+  --ok-bg: rgba(158, 206, 106, 0.12);
+  --ok-border: rgba(158, 206, 106, 0.4);
+  --warn: #e0af68;
+  --warn-bg: rgba(224, 175, 104, 0.13);
+  --warn-border: rgba(224, 175, 104, 0.4);
+  --danger: #f7768e;
+  --danger-bg: rgba(247, 118, 142, 0.14);
+  --danger-border: rgba(247, 118, 142, 0.45);
+  --info: #7dcfff;
+  --info-bg: rgba(125, 207, 255, 0.12);
+  --info-border: rgba(125, 207, 255, 0.4);
+}
+
+/* 4. Kanagawa Dark */
+:root[data-theme="kanagawa-dark"] {
+  --bg-canvas: #16161d;
+  --bg-surface: #1f1f28;
+  --bg-elevated: #2a2a37;
+  --bg-inset: #121218;
+  --bg-hover: #363646;
+  --border: #363646;
+  --border-subtle: #2a2a37;
+  --text-primary: #dcd7ba;
+  --text-secondary: #b8b39a;
+  --text-muted: #8a8775;
+  --accent: #7e9cd8;
+  --accent-hover: #95b0e6;
+  --accent-subtle: rgba(126, 156, 216, 0.14);
+  --accent-fg: #16161d;
+
+  --ok: #98bb6c;
+  --ok-bg: rgba(152, 187, 108, 0.12);
+  --ok-border: rgba(152, 187, 108, 0.4);
+  --warn: #dca561;
+  --warn-bg: rgba(220, 165, 97, 0.13);
+  --warn-border: rgba(220, 165, 97, 0.4);
+  --danger: #e46876;
+  --danger-bg: rgba(228, 104, 118, 0.14);
+  --danger-border: rgba(228, 104, 118, 0.45);
+  --info: #7fb4ca;
+  --info-bg: rgba(127, 180, 202, 0.12);
+  --info-border: rgba(127, 180, 202, 0.4);
+}
