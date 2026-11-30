@@ -42,9 +42,12 @@ def migrator_engine():
 
 @pytest.fixture(autouse=True)
 def clean_test_db(migrator_engine) -> Generator[None, None, None]:
+    reset_db_engine()
     with migrator_engine.begin() as conn:
+        conn.execute(text("SET LOCAL lock_timeout = '10s'"))
         conn.execute(text("TRUNCATE TABLE audit_logs, reports, uploads, sessions, users RESTART IDENTITY CASCADE"))
     yield
+    reset_db_engine()
 
 
 @pytest.fixture()

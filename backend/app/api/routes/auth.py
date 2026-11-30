@@ -66,6 +66,7 @@ def login(
         raise AppError(401, "invalid_credentials", "Invalid username or password.")
 
     if user.locked_until is not None and user.locked_until > now:
+        verify_dummy_password(payload.password)
         record_audit_event(
             db,
             event_type="auth_login_failed",

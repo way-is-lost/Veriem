@@ -97,3 +97,62 @@ class AuditChainVerifyResponse(BaseModel):
     valid: bool
     checked_count: int
     broken_seq: int | None = None
+
+
+class ReportSummary(BaseModel):
+    id: uuid.UUID
+    ai_probability: float
+    ai_percentage: float
+    verdict_label: str
+    thresholds_json: dict[str, Any]
+    advisory_notice: str
+    model_name: str
+    model_version: str
+    model_checksum_sha256: str
+    signature_alg: str
+    signature_b64: str
+    signing_cert_serial: str
+    signing_cert_fingerprint_sha256: str
+    created_at: datetime
+
+
+class UploadRecordItem(BaseModel):
+    id: uuid.UUID
+    owner_id: uuid.UUID
+    owner_username: str
+    owner_display_name: str
+    original_filename: str
+    detected_mime: str
+    byte_size: int
+    width_px: int
+    height_px: int
+    sha256_hex: str
+    enc_alg: str
+    created_at: datetime
+    report: ReportSummary
+
+
+class UploadListResponse(BaseModel):
+    items: list[UploadRecordItem]
+    total: int
+    limit: int
+    offset: int
+
+
+class VerifyCheckItem(BaseModel):
+    passed: bool
+    reason: str
+
+
+class VerifyReportResponse(BaseModel):
+    overall_valid: bool
+    ca_chain: VerifyCheckItem
+    signature: VerifyCheckItem
+    image_hash: VerifyCheckItem | None = None
+    report_id: str | None = None
+    upload_id: str | None = None
+    signer_subject: str | None = None
+    signer_serial_hex: str | None = None
+    signer_fingerprint_sha256: str | None = None
+    local_record_match: bool | None = None
+    parsed_payload: dict[str, Any] | None = None
