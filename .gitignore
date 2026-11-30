@@ -1,0 +1,41 @@
+# Specifications, agent instructions, and skill docs (kept local only)
+spec.md
+AGENTS.md
+skills/
+*.skill.md
+
+# Local runtime state, secrets, keys, PKI, DB, and models
+.local/
+.env
+.env.*
+!.env.example
+
+# Key / certificate / encrypted artifacts anywhere in tree
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+*.enc
+*.varmintbak
+
+# Python
+backend/.venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
