@@ -1,0 +1,21 @@
+[ req ]
+default_md         = sha256
+prompt             = no
+distinguished_name = req_distinguished_name
+
+[ req_distinguished_name ]
+O  = Varmint Internal
+OU = Services
+CN = localhost
+
+[ v3_leaf_tls ]
+basicConstraints       = critical, CA:FALSE
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage               = critical, digitalSignature, keyEncipherment
+extendedKeyUsage       = serverAuth
+subjectAltName         = @alt_names
+
+[ alt_names ]
+DNS.1 = localhost
+IP.1  = 127.0.0.1

@@ -1,0 +1,16 @@
+[ req ]
+default_md         = sha256
+prompt             = no
+distinguished_name = req_distinguished_name
+
+[ req_distinguished_name ]
+O  = Varmint Internal
+OU = Forensic Verification
+CN = Varmint Report Signing
+
+[ v3_leaf_signing ]
+basicConstraints       = critical, CA:FALSE
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = 1.3.6.1.4.1.55555.1.1
