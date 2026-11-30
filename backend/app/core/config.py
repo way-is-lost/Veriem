@@ -79,6 +79,7 @@ class Settings(BaseSettings):
     )
 
     testing_skip_model_load: bool = Field(default=False)
+    dev_stub_detector: bool = Field(default=False)
 
     def resolve_path(self, raw: str) -> Path:
         p = Path(raw)

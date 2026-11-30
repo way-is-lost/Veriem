@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from app.api.routes import admin, auth, health, reports, uploads, verify
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
-from app.detection.base import InferenceQueue
+from app.detection.base import InferenceQueue, StubDetector
 from app.detection.smaug import SmaugDetector
 
 
@@ -22,13 +22,18 @@ async def lifespan(app: FastAPI):
 
     created_queue = False
     if not settings.testing_skip_model_load and app.state.inference_queue is None:
-        detector = SmaugDetector(
-            model_dir=settings.model_dir_path,
-            manifest_path=settings.model_manifest_path,
-            device=settings.model_device,
-            dtype=settings.model_dtype,
-            crops=settings.model_crops,
-        )
+        if settings.dev_stub_detector:
+            if settings.app_env != "development":
+                raise RuntimeError("dev_stub_detector is strictly prohibited outside app_env=development.")
+            detector = StubDetector()
+        else:
+            detector = SmaugDetector(
+                model_dir=settings.model_dir_path,
+                manifest_path=settings.model_manifest_path,
+                device=settings.model_device,
+                dtype=settings.model_dtype,
+                crops=settings.model_crops,
+            )
         app.state.detector = detector
         app.state.inference_queue = InferenceQueue(
             detector,
