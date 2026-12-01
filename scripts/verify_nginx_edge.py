@@ -1,12 +1,14 @@
 """Live Nginx HTTPS edge verification script.
 
 Verifies HTTP->HTTPS 301 redirect, TLS 1.2/1.3, HSTS/CSP/security headers,
-login & upload rate limiting (429), 16m upload cap (413), and zero Nginx
-client_body_temp disk spills for >2 MB uploads.
+real (non-stub) model readiness, >2 MB RAM-only upload (zero client_body_temp
+spills), Signed JSON + PDF download, standalone /api/v1/verify roundtrip,
+16m upload cap (413), and login rate limiting (429).
 """
 from __future__ import annotations
 
 import io
+import json
 import os
 import ssl
 import sys
@@ -37,7 +39,7 @@ def main() -> None:
 
     # 2. Verify TLS 1.2/1.3 + security headers on SPA root
     ssl_ctx = ssl.create_default_context(cafile=str(root_ca))
-    with httpx.Client(verify=ssl_ctx, timeout=30.0) as c:
+    with httpx.Client(verify=ssl_ctx, timeout=60.0) as c:
         r = c.get(f"{https_url}/")
         assert r.status_code == 200
         h = {k.lower(): v for k, v in r.headers.items()}
@@ -50,11 +52,12 @@ def main() -> None:
         assert "text/html" in h.get("content-type", "")
         print("PASS: HTTPS TLS + HSTS + CSP + security headers")
 
-        # 3. Verify health via Nginx proxy
+        # 3. Verify health via Nginx proxy and confirm real (non-stub) detector is active
         hr = c.get(f"{https_url}/api/v1/health")
         assert hr.status_code == 200
         hb = hr.json()
         assert hb["database"] == "ok" and hb["model_loaded"] is True, hb
+        assert hb["model_device"] in {"cuda", "cpu"}, f"Expected real cuda/cpu model, got {hb}"
         print(f"PASS: /api/v1/health via Nginx -> {hb}")
 
         # 4. Login cleanly before rate-limit burst
@@ -82,9 +85,34 @@ def main() -> None:
         after_temp = set(os.listdir(nginx_body_temp))
         assert up.status_code == 201, up.text
         assert after_temp == before_temp == set(), f"Nginx spilled temp files: {after_temp}"
-        print(f"PASS: >2 MB upload via Nginx with zero client_body_temp spills (verdict={up.json()['report']['verdict_label']})")
+        up_data = up.json()
+        report_id = up_data["report"]["id"]
+        print(
+            f"PASS: >2 MB upload via Nginx with zero client_body_temp spills "
+            f"(ai={up_data['report']['ai_percentage']:.2f}%, verdict={up_data['report']['verdict_label']})"
+        )
 
-        # 6. Verify >16 MB upload returns 413 Request Entity Too Large
+        # 6. Download Signed JSON + PDF and verify via /api/v1/verify
+        jr = c.get(f"{https_url}/api/v1/reports/{report_id}/download/json")
+        assert jr.status_code == 200
+        envelope = json.loads(jr.content.decode("utf-8"))
+        pr = c.get(f"{https_url}/api/v1/reports/{report_id}/download/pdf")
+        assert pr.status_code == 200 and pr.content.startswith(b"%PDF-")
+
+        vr = c.post(
+            f"{https_url}/api/v1/verify",
+            headers={"X-CSRF-Token": csrf},
+            files={
+                "report_json": ("report.json", json.dumps(envelope).encode("utf-8"), "application/json"),
+                "image": ("edge_large.png", large_png, "image/png"),
+            },
+        )
+        assert vr.status_code == 200, vr.text
+        vb = vr.json()
+        assert vb["overall_valid"] is True and vb["ca_chain"]["passed"] and vb["signature"]["passed"] and vb["image_hash"]["passed"], vb
+        print("PASS: Live Signed JSON + PDF download + /api/v1/verify roundtrip")
+
+        # 7. Verify >16 MB upload returns 413 Request Entity Too Large
         oversize = b"\x89PNG\r\n\x1a\n" + (b"\x00" * (16 * 1024 * 1024 + 4096))
         r413 = c.post(
             f"{https_url}/api/v1/uploads",
@@ -94,7 +122,7 @@ def main() -> None:
         assert r413.status_code == 413, f"Expected 413, got {r413.status_code}"
         print("PASS: >16 MB upload rejected with HTTP 413")
 
-        # 7. Verify login rate limit triggers 429 on rapid burst
+        # 8. Verify login rate limit triggers 429 on rapid burst
         statuses = []
         for _ in range(12):
             rr = c.post(

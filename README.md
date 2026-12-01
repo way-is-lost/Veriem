@@ -8,7 +8,8 @@
    ```powershell
    python -m venv backend\.venv
    backend\.venv\Scripts\python.exe -m pip install --upgrade pip
-   backend\.venv\Scripts\pip.exe install torch --index-url https://download.pytorch.org/whl/cu130
+   # Use cu126 or cu130 matching your CUDA driver
+   backend\.venv\Scripts\pip.exe install torch torchvision --index-url https://download.pytorch.org/whl/cu126
    backend\.venv\Scripts\pip.exe install -e ".\backend[dev]"
    ```
 2. **Initialize local OpenSSL PKI and encryption keys:**

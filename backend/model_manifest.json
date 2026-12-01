@@ -1,0 +1,76 @@
+{
+  "files": {
+    ".gitattributes": {
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size": 1570
+    },
+    "1_Pooling/config.json": {
+      "sha256": "8759bdf7c77efc7df7723f64856a593c8943b71ee38baf2a88771fbaf78438f9",
+      "size": 90
+    },
+    "2_Normalize/config.json": {
+      "sha256": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+      "size": 97
+    },
+    "3_Dense/config.json": {
+      "sha256": "9a8e63111293722eaf7addb6c409ed4eb02a6dc1ef5ab8ef2e0b10c64e9884f5",
+      "size": 225
+    },
+    "3_Dense/model.safetensors": {
+      "sha256": "b09918c3838ef3b9dbd7057b0a8d382eced8fa06363ed62a5f60abe65cc65809",
+      "size": 1690
+    },
+    "LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    "README.md": {
+      "sha256": "d6ecaff5970c61b5b253a8f1ef1cfbc4b8a6a89582708b67a9ad580ae241f42b",
+      "size": 21347
+    },
+    "chat_template.jinja": {
+      "sha256": "4b852efc0b9960283e735363331e6f325b33bc74bdbaa076f595bc4e9b94d85e",
+      "size": 1016
+    },
+    "config.json": {
+      "sha256": "ffc45049b25de336c1a1fbcf1e0d33e22b4e27029ac6c6828796f526ea314f94",
+      "size": 3077
+    },
+    "config_sentence_transformers.json": {
+      "sha256": "a4e4dc2e81bc436135b6318c96b3d937a82e96da066fa34ab9993dbe155bf2d2",
+      "size": 1326
+    },
+    "model.safetensors": {
+      "sha256": "c5ae3fac7470126f25d2dca2386d8728f7c828fae53e8ac9eb006937821ea006",
+      "size": 877599816
+    },
+    "modules.json": {
+      "sha256": "6c6d5d37d92be385f64363f97b94d12e59ed4ee41858e0dd432fc19dd283fe00",
+      "size": 537
+    },
+    "processor_config.json": {
+      "sha256": "5bce6851e8be949925e1d2e9b9687738e5ef5dc4553927ccd38fdfb181dad732",
+      "size": 1788
+    },
+    "sentence_bert_config.json": {
+      "sha256": "b1bcd9f2dce3ae863b359e87d0710b5dbc3314a59ecb4e2f97c7778fc8e4b228",
+      "size": 747
+    },
+    "smaug_image_detect.py": {
+      "sha256": "ad8a17d78e610127d6e23fc7fb4af27a3e7a39da5734ea643dfaafdc667f282a",
+      "size": 3015
+    },
+    "tokenizer.json": {
+      "sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+      "size": 32170510
+    },
+    "tokenizer_config.json": {
+      "sha256": "fd4bc42eca490af2f3ab7e1e22cdef97a8c5a2354146d5700d5d55ecf70f1de5",
+      "size": 1600
+    }
+  },
+  "generated_at_utc": "2026-12-01T13:49:01.014402+00:00",
+  "manifest_sha256": "2031677e631d3b0eb8579a08730caa5444531463bc2e2410de62d390e7a211bf",
+  "model_name": "abacusai/Smaug-AI-Image-Detector",
+  "revision": "c7c95951e04a87b884a4ad479401b1128c3903bd"
+}
