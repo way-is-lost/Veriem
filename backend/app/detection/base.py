@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from PIL import Image
 
@@ -28,6 +29,10 @@ class DetectionResult:
     device: str
     dtype: str
     latency_ms: float
+    content_domain: str = "photo"
+    provenance: dict[str, Any] | None = None
+    signals: dict[str, Any] | None = None
+    warnings: tuple[str, ...] = ()
 
 
 class ImageDetector(Protocol):
@@ -37,7 +42,13 @@ class ImageDetector(Protocol):
     model_version: str
     manifest_sha256: str
 
-    def predict(self, image: Image.Image) -> DetectionResult:
+    def predict(
+        self,
+        image: Image.Image,
+        *,
+        raw_bytes: bytes | None = None,
+        detected_mime: str | None = None,
+    ) -> DetectionResult:
         ...
 
 
@@ -50,7 +61,13 @@ class StubDetector:
     model_version = "dev-stub-v1"
     manifest_sha256 = "0" * 64
 
-    def predict(self, image: Image.Image) -> DetectionResult:
+    def predict(
+        self,
+        image: Image.Image,
+        *,
+        raw_bytes: bytes | None = None,
+        detected_mime: str | None = None,
+    ) -> DetectionResult:
         t0 = time.perf_counter()
         thumb = image.convert("RGB").resize((32, 32))
         digest = hashlib.sha256(thumb.tobytes()).digest()
@@ -75,6 +92,11 @@ class InferenceQueue:
         if max_queue < 0:
             raise ValueError("max_queue must be >= 0")
         self._detector = detector
+        sig = inspect.signature(detector.predict)
+        self._accepts_raw = (
+            "raw_bytes" in sig.parameters
+            or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+        )
         self._max_in_flight = max_workers + max_queue
         self._in_flight = 0
         self._lock = threading.Lock()
@@ -85,7 +107,27 @@ class InferenceQueue:
         with self._lock:
             return self._in_flight
 
-    async def submit(self, image: Image.Image) -> DetectionResult:
+    def _invoke(
+        self,
+        image: Image.Image,
+        raw_bytes: bytes | None,
+        detected_mime: str | None,
+    ) -> DetectionResult:
+        if self._accepts_raw:
+            return self._detector.predict(
+                image,
+                raw_bytes=raw_bytes,
+                detected_mime=detected_mime,
+            )
+        return self._detector.predict(image)
+
+    async def submit(
+        self,
+        image: Image.Image,
+        *,
+        raw_bytes: bytes | None = None,
+        detected_mime: str | None = None,
+    ) -> DetectionResult:
         with self._lock:
             if self._in_flight >= self._max_in_flight:
                 raise QueueFullError("Inference queue is currently full; retry shortly.")
@@ -93,7 +135,13 @@ class InferenceQueue:
 
         try:
             loop = asyncio.get_running_loop()
-            return await loop.run_in_executor(self._executor, self._detector.predict, image)
+            return await loop.run_in_executor(
+                self._executor,
+                self._invoke,
+                image,
+                raw_bytes,
+                detected_mime,
+            )
         finally:
             with self._lock:
                 self._in_flight -= 1

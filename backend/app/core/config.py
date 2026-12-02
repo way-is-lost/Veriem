@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     backup_key_file: str = ".local/keys/backup.key"
     backup_dir: str = ".local/backups"
 
+    detector_mode: str = "ensemble"  # "ensemble" | "smaug"
+    models_root_dir: str = ".local/models"
+    ensemble_manifest_file: str = "backend/ensemble_manifest.json"
+    onnx_intra_op_threads: int = 4
+
     model_dir: str = ".local/models/Smaug-AI-Image-Detector"
     model_manifest_file: str = "backend/model_manifest.json"
     model_name: str = "abacusai/Smaug-AI-Image-Detector"
@@ -116,6 +121,14 @@ class Settings(BaseSettings):
     @property
     def backup_dir_path(self) -> Path:
         return self.resolve_path(self.backup_dir)
+
+    @property
+    def models_root_path(self) -> Path:
+        return self.resolve_path(self.models_root_dir)
+
+    @property
+    def ensemble_manifest_path(self) -> Path:
+        return self.resolve_path(self.ensemble_manifest_file)
 
     @property
     def model_dir_path(self) -> Path:

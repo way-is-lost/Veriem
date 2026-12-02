@@ -8,6 +8,7 @@ from app.api.routes import admin, auth, health, reports, uploads, verify
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.detection.base import InferenceQueue, StubDetector
+from app.detection.ensemble import EnsembleDetector
 from app.detection.smaug import SmaugDetector
 
 
@@ -26,7 +27,7 @@ async def lifespan(app: FastAPI):
             if settings.app_env != "development":
                 raise RuntimeError("dev_stub_detector is strictly prohibited outside app_env=development.")
             detector = StubDetector()
-        else:
+        elif settings.detector_mode == "smaug":
             detector = SmaugDetector(
                 model_dir=settings.model_dir_path,
                 manifest_path=settings.model_manifest_path,
@@ -34,6 +35,14 @@ async def lifespan(app: FastAPI):
                 dtype=settings.model_dtype,
                 crops=settings.model_crops,
             )
+        elif settings.detector_mode == "ensemble":
+            detector = EnsembleDetector(
+                models_root=settings.models_root_path,
+                manifest_path=settings.ensemble_manifest_path,
+                intra_op_threads=settings.onnx_intra_op_threads,
+            )
+        else:
+            raise ValueError(f"Unsupported detector_mode: {settings.detector_mode}")
         app.state.detector = detector
         app.state.inference_queue = InferenceQueue(
             detector,

@@ -192,7 +192,11 @@ async def create_upload(
         if queue is None:
             raise AppError(503, "model_unavailable", "Detection engine is not initialized.")
         try:
-            detection = await queue.submit(validated.pil_image)
+            detection = await queue.submit(
+                validated.pil_image,
+                raw_bytes=validated.raw_bytes,
+                detected_mime=validated.detected_mime,
+            )
         except QueueFullError as exc:
             raise AppError(503, "inference_queue_full", str(exc), headers={"Retry-After": "5"}) from exc
 

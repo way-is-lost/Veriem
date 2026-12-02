@@ -1,6 +1,7 @@
 """Metadata and compliance-verdict-only PDF report exporter (no embedded images)."""
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 
 from fpdf import FPDF
@@ -89,10 +90,42 @@ def generate_compliance_pdf(*, upload: Upload, report: Report, owner: User) -> b
     kv_row("Submitted By", f"{owner.display_name} ({owner.username})")
     kv_row("Recorded At (UTC)", upload.created_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), mono=True)
 
-    section_title("2. Model & Threshold Provenance")
+    section_title("2. Model, Signal & Provenance Summary")
     kv_row("Model Identifier", report.model_name, mono=True)
     kv_row("Model Revision", report.model_version, mono=True)
     kv_row("Model Manifest SHA-256", report.model_checksum_sha256, mono=True)
+    det_meta = {}
+    try:
+        det_meta = json.loads(report.canonical_payload).get("detection") or {}
+    except Exception:
+        det_meta = {}
+
+    if det_meta.get("content_domain"):
+        kv_row("Content Domain", str(det_meta["content_domain"]), mono=True)
+    prov = det_meta.get("provenance")
+    if isinstance(prov, dict):
+        if prov.get("verified_ai_provenance"):
+            prov_str = f"Verified C2PA AI ({prov.get('digital_source_type') or 'asserted'}, gen={prov.get('claim_generator') or 'unknown'})"
+        elif prov.get("c2pa_tampered"):
+            prov_str = "C2PA Present - Integrity Tampered (hash mismatch)"
+        elif prov.get("c2pa_present"):
+            prov_str = f"C2PA Present (gen={prov.get('claim_generator') or 'unknown'})"
+        else:
+            prov_str = "No embedded C2PA manifest"
+        kv_row("C2PA Provenance", prov_str)
+    sig = det_meta.get("signals")
+    if isinstance(sig, dict):
+        commfor_pct = float(sig.get("commfor_frontier_2026_08_prob", 0.0)) * 100.0
+        raiw_pct = float(sig.get("raiw_v10_synthetic_prob", 0.0)) * 100.0
+        raiw_prov = sig.get("raiw_v10_provider") or "unknown"
+        kv_row(
+            "Signal Breakdown",
+            f"CommFor-2026-08={commfor_pct:.2f}% | RAIW-v10={raiw_pct:.2f}% ({raiw_prov}) | Agreed={bool(sig.get('models_agreed_ai'))}",
+            mono=True,
+        )
+    if det_meta.get("warnings"):
+        kv_row("Detection Warnings", ", ".join(str(w) for w in det_meta["warnings"]), mono=True)
+
     t = report.thresholds_json or {}
     kv_row(
         "Verdict Scale Thresholds",

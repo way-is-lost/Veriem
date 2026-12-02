@@ -32,6 +32,24 @@ def build_signed_report_data(
     settings: Settings,
 ) -> tuple[dict[str, Any], SignedEnvelopeResult]:
     cert = x509.load_pem_x509_certificate(settings.signing_cert_path.read_bytes())
+    detection_payload: dict[str, Any] = {
+        "model_name": detection.model_name,
+        "model_version": detection.model_version,
+        "model_manifest_sha256": detection.model_checksum_sha256,
+        "ai_percentage": verdict.ai_percentage_str,
+        "verdict_label": verdict.verdict_label,
+        "thresholds": verdict.thresholds,
+        "advisory_notice": verdict.advisory_notice,
+    }
+    if detection.signals is not None or detection.provenance is not None or detection.warnings:
+        detection_payload["content_domain"] = detection.content_domain
+        if detection.provenance is not None:
+            detection_payload["provenance"] = detection.provenance
+        if detection.signals is not None:
+            detection_payload["signals"] = detection.signals
+        if detection.warnings:
+            detection_payload["warnings"] = list(detection.warnings)
+
     payload: dict[str, Any] = {
         "schema_version": "1.0",
         "report_id": str(report_id),
@@ -49,15 +67,7 @@ def build_signed_report_data(
             "height_px": validated.height_px,
             "sha256": validated.sha256_hex,
         },
-        "detection": {
-            "model_name": detection.model_name,
-            "model_version": detection.model_version,
-            "model_manifest_sha256": detection.model_checksum_sha256,
-            "ai_percentage": verdict.ai_percentage_str,
-            "verdict_label": verdict.verdict_label,
-            "thresholds": verdict.thresholds,
-            "advisory_notice": verdict.advisory_notice,
-        },
+        "detection": detection_payload,
         "signing_cert": {
             "subject": cert.subject.rfc4514_string(),
             "serial_hex": cert_serial_hex(cert),

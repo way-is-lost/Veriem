@@ -164,7 +164,14 @@ class SmaugDetector:
         ip = self._st[0].processor.image_processor
         ip.max_soft_tokens = ip.image_seq_length = BUDGET
 
-    def predict(self, image: Image.Image) -> DetectionResult:
+    def predict(
+        self,
+        image: Image.Image,
+        *,
+        raw_bytes: bytes | None = None,
+        detected_mime: str | None = None,
+    ) -> DetectionResult:
+        _ = (raw_bytes, detected_mime)
         t0 = time.perf_counter()
         views = build_smaug_views(image, crops=self.crops)
         flat = [{"image": v} for v in views]

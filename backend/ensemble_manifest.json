@@ -1,0 +1,55 @@
+{
+  "ensemble_name": "varmint/ensemble-commfor2026-raiw10",
+  "ensemble_version": "v2-16db1352+5f3d7294",
+  "generated_at_utc": "2026-12-02T15:39:14.395453+00:00",
+  "manifest_sha256": "78f67bb670cae2593e892aa4580229f1974dbbaa4e4125aedd557a2ef4fc9401",
+  "models": [
+    {
+      "files": {
+        "calibrator.json": {
+          "sha256": "2ad1d66c569a047f86a9962c8c95c2257d326457fe8999698619e2627f835ddf",
+          "size": 310
+        },
+        "community_forensics_frontier_fp16.onnx": {
+          "sha256": "d75791ba2fa59146025d342cfaafa9ddeab24af117642a94f752ee4c1619375d",
+          "size": 43778110
+        },
+        "config.json": {
+          "sha256": "17cc7d383a872107f43b8603e81081530ac86ef9fb4564e7f2c2ba34342989c1",
+          "size": 1038
+        },
+        "source_info.json": {
+          "sha256": "1ab4fdb4ce22db138b6e12556e800a4865583171fc5a9679f007603f024c28f6",
+          "size": 655
+        }
+      },
+      "id": "commfor-frontier-2026-08",
+      "license": "MIT",
+      "repo": "Thermostatic/community-forensics-frontier-detector-2026-08",
+      "revision": "16db135220b318d811b207db576d90368980b595",
+      "subdir": "commfor-frontier-2026-08"
+    },
+    {
+      "files": {
+        "config.json": {
+          "sha256": "c0972bd433492508e1767d07cc858073be75b53a6627aceadea5310601e9479b",
+          "size": 682
+        },
+        "multi-provider-source-v10.npz": {
+          "sha256": "b3eb961cc68cf283b399bebf11cdf61b2bf41b98fabca0579f8b61d9141f695f",
+          "size": 70253574
+        },
+        "source_info.json": {
+          "sha256": "3121b236fff1e0d05b08242c109c969c6ac6d61dc0db6cd51fcaefb97d1b63fe",
+          "size": 483
+        }
+      },
+      "id": "raiw-source-classify",
+      "license": "Apache-2.0",
+      "repo": "wiltodelta/raiw-source-classify",
+      "revision": "5f3d7294cad4350d5511e3fb1c1f8eacb8033f59",
+      "subdir": "raiw-source-classify"
+    }
+  ],
+  "schema_version": 2
+}

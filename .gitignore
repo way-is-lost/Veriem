@@ -3,6 +3,7 @@ spec.md
 AGENTS.md
 skills/
 *.skill.md
+here/
 
 # Local runtime state, secrets, keys, PKI, DB, and models
 .local/
