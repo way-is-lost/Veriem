@@ -1,4 +1,4 @@
-"""Initialize Varmint's project-local two-tier OpenSSL PKI and AES-256-GCM keys.
+"""Initialize Veriem's project-local two-tier OpenSSL PKI and AES-256-GCM keys.
 
 Creates:
 - .local/pki/root/{root-ca.key, root-ca.crt}
@@ -135,8 +135,8 @@ def init_pki(local_dir: Path, force: bool = False) -> None:
 
         # 3. Leaf certificates signed by Intermediate CA (2 years)
         tls_specs = [
-            ("nginx", "/O=Varmint Internal/OU=Web Edge/CN=localhost"),
-            ("postgres", "/O=Varmint Internal/OU=Database/CN=127.0.0.1"),
+            ("nginx", "/O=Veriem Internal/OU=Web Edge/CN=localhost"),
+            ("postgres", "/O=Veriem Internal/OU=Database/CN=127.0.0.1"),
         ]
         for name, subj in tls_specs:
             key = leaf_dir / f"{name}.key"
@@ -211,7 +211,7 @@ def init_pki(local_dir: Path, force: bool = False) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Initialize Varmint local PKI and encryption keys.")
+    parser = argparse.ArgumentParser(description="Initialize Veriem local PKI and encryption keys.")
     parser.add_argument("--force", action="store_true", help="Regenerate existing keys and certificates.")
     parser.add_argument("--local-dir", default=str(ROOT_DIR / ".local"), help="Target .local directory.")
     args = parser.parse_args()

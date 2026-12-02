@@ -1,7 +1,7 @@
 {
-  "ensemble_name": "varmint/ensemble-commfor2026-raiw10",
+  "ensemble_name": "veriem/ensemble-commfor2026-raiw10",
   "ensemble_version": "v2-16db1352+5f3d7294",
-  "generated_at_utc": "2026-12-02T15:39:14.395453+00:00",
+  "generated_at_utc": "2026-12-02T17:16:06.764069+00:00",
   "manifest_sha256": "78f67bb670cae2593e892aa4580229f1974dbbaa4e4125aedd557a2ef4fc9401",
   "models": [
     {

@@ -7,6 +7,7 @@ import { AdvisoryNotice } from "../components/AdvisoryNotice";
 import { HashCell } from "../components/HashCell";
 import { IntegrityStatus } from "../components/IntegrityStatus";
 import { VerdictBadge } from "../components/VerdictBadge";
+import { formatTimestamp } from "../utils/format";
 
 export function RecordDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -122,16 +123,52 @@ export function RecordDetailPage() {
               <div className="kv-value">
                 {record.owner_display_name} (<span className="mono">@{record.owner_username}</span>)
               </div>
-              <div className="kv-label">Recorded UTC</div>
-              <div className="kv-value mono">{record.created_at}</div>
+              <div className="kv-label">Recorded</div>
+              <div className="kv-value mono">{formatTimestamp(record.created_at)}</div>
               <div className="kv-label">Image SHA-256</div>
               <div className="kv-value">
                 <HashCell value={record.sha256_hex} />
               </div>
-              <div className="kv-label">Model</div>
+              <div className="kv-label">Model Engine</div>
               <div className="kv-value mono">
-                {record.report.model_name} ({record.report.model_version.slice(0, 12)})
+                {record.report.model_name} ({record.report.model_version.slice(0, 14)})
               </div>
+              {record.report.content_domain && (
+                <>
+                  <div className="kv-label">Content Domain</div>
+                  <div className="kv-value mono">{record.report.content_domain}</div>
+                </>
+              )}
+              {record.report.provenance && (
+                <>
+                  <div className="kv-label">C2PA Provenance</div>
+                  <div className="kv-value">
+                    {record.report.provenance.verified_ai_provenance
+                      ? `Verified AI (${record.report.provenance.digital_source_type ?? "asserted"}, ${record.report.provenance.claim_generator ?? "signed"})`
+                      : record.report.provenance.c2pa_tampered
+                        ? "Tampered C2PA hash mismatch"
+                        : "None embedded"}
+                  </div>
+                </>
+              )}
+              {record.report.signals && (
+                <>
+                  <div className="kv-label">Signal Breakdown</div>
+                  <div className="kv-value mono" style={{ fontSize: 12 }}>
+                    CommFor {((record.report.signals.commfor_frontier_2026_08_prob ?? 0) * 100).toFixed(2)}% · RAIW{" "}
+                    {((record.report.signals.raiw_v10_synthetic_prob ?? 0) * 100).toFixed(2)}%
+                    {record.report.signals.raiw_v10_provider ? ` (${record.report.signals.raiw_v10_provider})` : ""}
+                  </div>
+                </>
+              )}
+              {record.report.warnings && record.report.warnings.length > 0 && (
+                <>
+                  <div className="kv-label">Warnings</div>
+                  <div className="kv-value mono" style={{ fontSize: 12 }}>
+                    {record.report.warnings.join(", ")}
+                  </div>
+                </>
+              )}
               <div className="kv-label">Model Manifest</div>
               <div className="kv-value">
                 <HashCell value={record.report.model_checksum_sha256} />

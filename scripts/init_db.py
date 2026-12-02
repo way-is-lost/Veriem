@@ -3,8 +3,8 @@
 Creates:
 - .env (if missing, populated from .env.example with generated passwords)
 - .local/pgdata/ cluster listening on 127.0.0.1:5433 with ssl=on & hostssl only
-- Roles: varmint_migrator (schema owner) and varmint_app (least-privilege runtime)
-- Databases: varmint and varmint_test
+- Roles: veriem_migrator (schema owner) and veriem_app (least-privilege runtime)
+- Databases: veriem and veriem_test
 """
 from __future__ import annotations
 
@@ -86,12 +86,12 @@ def init_db(force: bool = False) -> None:
     pg_port = cfg.get("PGPORT", "5433")
     pg_super = cfg.get("PG_SUPERUSER", "postgres")
     pg_super_pw = cfg["PG_SUPERUSER_PASSWORD"]
-    pg_migrator = cfg.get("PG_MIGRATOR_USER", "varmint_migrator")
+    pg_migrator = cfg.get("PG_MIGRATOR_USER", "veriem_migrator")
     pg_migrator_pw = cfg["PG_MIGRATOR_PASSWORD"]
-    pg_app = cfg.get("PG_APP_USER", "varmint_app")
+    pg_app = cfg.get("PG_APP_USER", "veriem_app")
     pg_app_pw = cfg["PG_APP_PASSWORD"]
-    pg_db = cfg.get("PGDATABASE", "varmint")
-    pg_db_test = cfg.get("PGDATABASE_TEST", "varmint_test")
+    pg_db = cfg.get("PGDATABASE", "veriem")
+    pg_db_test = cfg.get("PGDATABASE_TEST", "veriem_test")
 
     local_dir = ROOT_DIR / cfg.get("LOCAL_DATA_DIR", ".local")
     pgdata = (local_dir / "pgdata").resolve()
@@ -134,7 +134,7 @@ def init_db(force: bool = False) -> None:
         conf_path = pgdata / "postgresql.conf"
         conf_append = "\n".join([
             "",
-            "# --- Varmint Project-Local TLS Config ---",
+            "# --- Veriem Project-Local TLS Config ---",
             f"listen_addresses = '{pg_host}'",
             f"port = {pg_port}",
             "ssl = on",
@@ -153,7 +153,7 @@ def init_db(force: bool = False) -> None:
         # Require TLS for all TCP connections
         hba_path = pgdata / "pg_hba.conf"
         hba_path.write_text(
-            "# Varmint strict TLS-only authentication\n"
+            "# Veriem strict TLS-only authentication\n"
             "hostssl all all 127.0.0.1/32 scram-sha-256\n"
             "hostssl all all ::1/128 scram-sha-256\n",
             encoding="utf-8",
@@ -204,7 +204,7 @@ def init_db(force: bool = False) -> None:
         else:
             _sql("postgres", f'ALTER ROLE "{role_name}" WITH LOGIN PASSWORD {_quote_lit(role_pw)};')
 
-    # Provision databases owned by varmint_migrator
+    # Provision databases owned by veriem_migrator
     for db_name in (pg_db, pg_db_test):
         exists = _sql("postgres", f"SELECT 1 FROM pg_database WHERE datname = {_quote_lit(db_name)};")
         if not exists:

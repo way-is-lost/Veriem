@@ -5,9 +5,9 @@ distinguished_name = req_distinguished_name
 x509_extensions    = v3_ca
 
 [ req_distinguished_name ]
-O  = Varmint Internal
+O  = Veriem Internal
 OU = Security Infrastructure
-CN = Varmint Internal Root CA
+CN = Veriem Internal Root CA
 
 [ v3_ca ]
 subjectKeyIdentifier   = hash

@@ -4,9 +4,9 @@ prompt             = no
 distinguished_name = req_distinguished_name
 
 [ req_distinguished_name ]
-O  = Varmint Internal
+O  = Veriem Internal
 OU = Forensic Verification
-CN = Varmint Report Signing
+CN = Veriem Report Signing
 
 [ v3_leaf_signing ]
 basicConstraints       = critical, CA:FALSE

@@ -1,6 +1,6 @@
-# Varmint — Internal Image Verification Service
+# Veriem — Internal Image Verification Service
 
-100% local web application for authenticated staff to upload images, run local AI-generation detection (`abacusai/Smaug-AI-Image-Detector`), inspect results, and download or verify cryptographically signed verdict reports.
+100% local web application for authenticated staff to upload images, run local AI-generation detection (`veriem/ensemble-commfor2026-raiw10` on CPU with in-memory C2PA provenance validation), inspect results, and download or verify cryptographically signed verdict reports.
 
 ## Local Setup & Bootstrap
 
@@ -50,7 +50,7 @@
 
 ## Optional: Trusting the Local Root CA in Windows (CurrentUser Only)
 
-Varmint keeps `.local/pki/root/root-ca.crt` strictly project-local and never modifies OS trust stores automatically. If you want your local browser to trust `https://localhost:8443` without a self-signed CA warning:
+Veriem keeps `.local/pki/root/root-ca.crt` strictly project-local and never modifies OS trust stores automatically. If you want your local browser to trust `https://localhost:8443` without a self-signed CA warning:
 
 - **Import to CurrentUser Trusted Root store:**
   ```powershell
@@ -58,7 +58,7 @@ Varmint keeps `.local/pki/root/root-ca.crt` strictly project-local and never mod
   ```
 - **Remove from CurrentUser Trusted Root store:**
   ```powershell
-  certutil -user -delstore Root "Varmint Internal Root CA"
+  certutil -user -delstore Root "Veriem Internal Root CA"
   ```
 
 ## Backup & Restore
@@ -69,5 +69,5 @@ Varmint keeps `.local/pki/root/root-ca.crt` strictly project-local and never mod
   ```
 - **Restore from encrypted backup:**
   ```powershell
-  backend\.venv\Scripts\python.exe scripts\restore.py --archive .local\backups\<file>.varmintbak --yes
+  backend\.venv\Scripts\python.exe scripts\restore.py --archive .local\backups\<file>.veriembak --yes
   ```

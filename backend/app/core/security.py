@@ -19,7 +19,7 @@ from app.db.models import Session as UserSession, User
 from app.db.session import get_db
 
 _password_hasher = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=4)
-_DUMMY_PASSWORD_HASH = _password_hasher.hash("varmint-constant-time-dummy-password")
+_DUMMY_PASSWORD_HASH = _password_hasher.hash("veriem-constant-time-dummy-password")
 
 
 @dataclass(frozen=True)

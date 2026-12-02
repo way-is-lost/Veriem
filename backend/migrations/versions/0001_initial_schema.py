@@ -1,4 +1,4 @@
-"""Initial Varmint schema with DB-enforced immutability and least-privilege grants."""
+"""Initial Veriem schema with DB-enforced immutability and least-privilege grants."""
 from __future__ import annotations
 
 import os
@@ -129,12 +129,19 @@ def upgrade() -> None:
         )
 
     # Least-privilege grants for runtime role
-    app_user = os.environ.get("PG_APP_USER", "varmint_app")
+    app_user = os.environ.get("PG_APP_USER", "veriem_app")
     if not app_user.replace("_", "").isalnum():
         raise ValueError(f"Unsafe app role name: {app_user}")
-    op.execute(f'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE users, sessions TO "{app_user}";')
-    op.execute(f'GRANT SELECT, INSERT ON TABLE uploads, reports, audit_logs TO "{app_user}";')
-    op.execute(f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{app_user}";')
+    op.execute(f"""
+    DO $$
+    BEGIN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{app_user}') THEN
+            EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE users, sessions TO "{app_user}"';
+            EXECUTE 'GRANT SELECT, INSERT ON TABLE uploads, reports, audit_logs TO "{app_user}"';
+            EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{app_user}"';
+        END IF;
+    END $$;
+    """)
 
 
 def downgrade() -> None:

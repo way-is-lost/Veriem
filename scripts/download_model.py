@@ -33,7 +33,7 @@ def _sha256_file(path: Path) -> str:
 
 
 def _http_json(url: str) -> object:
-    req = urllib.request.Request(url, headers={"User-Agent": "varmint-model-downloader/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "veriem-model-downloader/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -54,7 +54,7 @@ def _download_file_resumable(
 
     # Small files (< 2 MB): single direct request
     if expected_size < 2 * 1024 * 1024:
-        req = urllib.request.Request(url, headers={"User-Agent": "varmint-model-downloader/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "veriem-model-downloader/1.0"})
         with urllib.request.urlopen(req, timeout=60) as resp:
             data = resp.read()
         tmp = dest.with_suffix(dest.suffix + ".tmp")
@@ -68,7 +68,7 @@ def _download_file_resumable(
 
     # Resolve redirect once for range requests (re-resolved if signed CDN URL expires/403s)
     def _resolve_url() -> str:
-        head_req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "varmint-model-downloader/1.0"})
+        head_req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "veriem-model-downloader/1.0"})
         with urllib.request.urlopen(head_req, timeout=30) as resp:
             return resp.geturl()
 
@@ -109,7 +109,7 @@ def _download_file_resumable(
                     req = urllib.request.Request(
                         target_url,
                         headers={
-                            "User-Agent": "varmint-model-downloader/1.0",
+                            "User-Agent": "veriem-model-downloader/1.0",
                             "Range": f"bytes={start}-{end}",
                         },
                     )

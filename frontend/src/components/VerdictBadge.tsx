@@ -7,24 +7,45 @@ export function VerdictBadge({
   label: string;
   showBar?: boolean;
 }) {
-  let tone = "badge-warn";
-  let barColor = "var(--warn)";
-  if (label.includes("Authentic")) {
-    tone = "badge-ok";
-    barColor = "var(--ok)";
-  } else if (label.includes("AI-Generated")) {
-    tone = "badge-danger";
-    barColor = "var(--danger)";
+  const isAi = label.includes("AI-Generated");
+  const isLikelyAi = label === "Likely AI-Generated";
+  const isInconclusive = label === "Inconclusive";
+
+  let barColor = "var(--ok)";
+  if (isAi) {
+    barColor = isLikelyAi ? "var(--warn)" : "var(--danger)";
+  } else if (isInconclusive) {
+    barColor = "var(--warn)";
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span className="mono tabular" style={{ fontWeight: 600 }}>
+        <span
+          className="mono tabular"
+          style={{
+            fontWeight: 600,
+            color: isAi ? (isLikelyAi ? "var(--warn)" : "var(--danger)") : "var(--text-primary)",
+          }}
+        >
           {percentage.toFixed(2)}%
         </span>
-        <span className={`badge ${tone}`}>{label}</span>
+
+        {isAi ? (
+          <span className={`badge ${isLikelyAi ? "badge-warn" : "badge-danger"}`}>{label}</span>
+        ) : isInconclusive ? (
+          <span className="status-quiet" style={{ color: "var(--warn)" }}>
+            <span className="status-dot warn" />
+            {label}
+          </span>
+        ) : (
+          <span className="status-quiet">
+            <span className="status-dot ok" />
+            {label}
+          </span>
+        )}
       </div>
+
       {showBar && (
         <div className="verdict-bar-track" aria-label={`AI probability ${percentage.toFixed(2)}%`}>
           <div

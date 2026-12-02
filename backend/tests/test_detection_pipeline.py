@@ -1,4 +1,4 @@
-"""Unit and integration tests for Varmint's Stage 0-3 detection pipeline & ensemble pinning."""
+"""Unit and integration tests for Veriem's Stage 0-3 detection pipeline & ensemble pinning."""
 from __future__ import annotations
 
 import hashlib
@@ -262,7 +262,7 @@ def test_enriched_ensemble_report_signing_and_pdf_roundtrip(app, seeded_users, t
     class EnrichedStubDetector:
         device = "cpu"
         dtype_name = "float32+fp16-onnx"
-        model_name = "varmint/ensemble-commfor2026-raiw10"
+        model_name = "veriem/ensemble-commfor2026-raiw10"
         model_version = "v2-test"
         manifest_sha256 = "e" * 64
 
@@ -320,7 +320,23 @@ def test_enriched_ensemble_report_signing_and_pdf_roundtrip(app, seeded_users, t
                 files={"file": ("sample.png", raw_png, "image/png")},
             )
             assert up.status_code == 201, up.text
-            rep_id = up.json()["report"]["id"]
+            up_body = up.json()
+            up_id = up_body["id"]
+            rep_id = up_body["report"]["id"]
+            assert up_body["report"]["content_domain"] == "photo"
+            assert up_body["report"]["provenance"]["verified_ai_provenance"] is True
+            assert up_body["report"]["signals"]["models_agreed_ai"] is True
+
+            thumb_res = c.get(f"/api/v1/uploads/{up_id}/thumbnail")
+            assert thumb_res.status_code == 200
+            assert thumb_res.headers["content-type"] == "image/jpeg"
+            assert thumb_res.content.startswith(b"\xff\xd8\xff")
+            assert len(thumb_res.content) < 20_000
+
+            # Other staff cannot fetch staff1's thumbnail (RBAC / IDOR)
+            with TestClient(app, base_url="https://localhost:8443") as c2:
+                login_client(c2, "staff2", "StaffPass!5678")
+                assert c2.get(f"/api/v1/uploads/{up_id}/thumbnail").status_code == 403
 
             env = json.loads(c.get(f"/api/v1/reports/{rep_id}/download/json").content.decode("utf-8"))
             assert env["payload"]["detection"]["content_domain"] == "photo"
@@ -342,5 +358,12 @@ def test_enriched_ensemble_report_signing_and_pdf_roundtrip(app, seeded_users, t
             assert pdf_res.status_code == 200
             assert pdf_res.content.startswith(b"%PDF-")
             assert len(pdf_res.content) < 50_000
+
+            # Tampering stored encrypted blob triggers 409 integrity_mismatch on thumbnail endpoint too
+            enc_file = next((tmp_path / "storage").glob("*.enc"))
+            tampered = bytearray(enc_file.read_bytes())
+            tampered[-1] ^= 0x55
+            enc_file.write_bytes(bytes(tampered))
+            assert c.get(f"/api/v1/uploads/{up_id}/thumbnail").status_code == 409
     finally:
         app.state.inference_queue.shutdown()

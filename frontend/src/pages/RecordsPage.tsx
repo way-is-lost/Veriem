@@ -1,4 +1,4 @@
-import { ExternalLink, FileJson, FileText, Search } from "lucide-react";
+import { Download, ExternalLink, FileJson, FileText, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api/client";
@@ -7,6 +7,7 @@ import { HashCell } from "../components/HashCell";
 import { IntegrityStatus } from "../components/IntegrityStatus";
 import { VerdictBadge } from "../components/VerdictBadge";
 import { useAuth } from "../context/AuthContext";
+import { formatBytes, formatTimestamp } from "../utils/format";
 
 const VERDICT_OPTIONS = [
   "",
@@ -46,19 +47,21 @@ export function RecordsPage() {
     void load();
   }, [load]);
 
+  const colCount = user?.role === "admin" ? 6 : 5;
+
   return (
     <div className="panel">
       <div className="panel-header" style={{ flexWrap: "wrap" }}>
         <span className="panel-title">
-          {user?.role === "admin" ? "All Verification Records" : "My Verification Records"} ({total})
+          {total} {total === 1 ? "record" : "records"}
         </span>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ position: "relative", width: 230 }}>
-            <Search size={13} style={{ position: "absolute", left: 9, top: 10, color: "var(--text-muted)" }} />
+          <div style={{ position: "relative", width: 240 }}>
+            <Search size={13} style={{ position: "absolute", left: 10, top: 11, color: "var(--text-muted)" }} />
             <input
               className="input"
-              style={{ paddingLeft: 28 }}
-              placeholder="Filename or SHA-256..."
+              style={{ paddingLeft: 30 }}
+              placeholder="Search filename or SHA-256"
               value={search}
               onChange={(e) => {
                 setOffset(0);
@@ -75,7 +78,7 @@ export function RecordsPage() {
               setVerdict(e.target.value);
             }}
           >
-            <option value="">All Verdicts</option>
+            <option value="">All verdicts</option>
             {VERDICT_OPTIONS.filter(Boolean).map((v) => (
               <option key={v} value={v}>
                 {v}
@@ -95,70 +98,76 @@ export function RecordsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Timestamp (UTC)</th>
-              <th>Filename</th>
-              {user?.role === "admin" && <th>Uploader</th>}
-              <th>Image SHA-256</th>
+              <th>Image</th>
+              <th>Recorded</th>
+              {user?.role === "admin" && <th>Owner</th>}
+              <th>SHA-256</th>
               <th>Verdict</th>
-              <th>Storage</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} style={{ color: "var(--text-muted)", padding: 16 }}>
+                <td colSpan={colCount} style={{ color: "var(--text-muted)", padding: 18 }}>
                   Loading records...
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ color: "var(--text-muted)", padding: 16 }}>
+                <td colSpan={colCount} style={{ color: "var(--text-muted)", padding: 18 }}>
                   No upload records found.
                 </td>
               </tr>
             ) : (
               items.map((row) => (
                 <tr key={row.id}>
-                  <td className="mono" style={{ whiteSpace: "nowrap" }}>
-                    {new Date(row.created_at).toISOString().replace("T", " ").slice(0, 19)}
-                  </td>
                   <td>
-                    <Link to={`/records/${row.id}`} style={{ fontWeight: 500 }}>
-                      {row.original_filename}
-                    </Link>
-                    <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                      {row.width_px}x{row.height_px} · {(row.byte_size / 1024).toFixed(1)} KB
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <img
+                        src={`/api/v1/uploads/${row.id}/thumbnail`}
+                        alt=""
+                        className="thumb-40"
+                        loading="lazy"
+                      />
+                      <div>
+                        <Link to={`/records/${row.id}`} style={{ fontWeight: 500 }}>
+                          {row.original_filename}
+                        </Link>
+                        <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                          {row.width_px}x{row.height_px} · {formatBytes(row.byte_size)}
+                        </div>
+                      </div>
                     </div>
+                  </td>
+                  <td className="mono" style={{ whiteSpace: "nowrap", color: "var(--text-secondary)" }}>
+                    {formatTimestamp(row.created_at)}
                   </td>
                   {user?.role === "admin" && <td className="mono">@{row.owner_username}</td>}
                   <td>
-                    <HashCell value={row.sha256_hex} chars={8} />
+                    <HashCell value={row.sha256_hex} chars={10} />
                   </td>
                   <td>
                     <VerdictBadge percentage={row.report.ai_percentage} label={row.report.verdict_label} />
                   </td>
                   <td>
-                    <span className="badge badge-info mono">{row.enc_alg}</span>
-                  </td>
-                  <td>
                     <div style={{ display: "flex", gap: 6 }}>
-                      <Link className="btn btn-sm" to={`/records/${row.id}`} title="Inspect">
+                      <Link className="btn btn-sm" to={`/records/${row.id}`}>
                         <ExternalLink size={12} /> Inspect
                       </Link>
                       <a
                         className="btn btn-sm"
                         href={`/api/v1/reports/${row.report.id}/download/json`}
-                        title="Signed JSON"
+                        download
                       >
-                        <FileJson size={12} />
+                        <FileJson size={12} /> JSON
                       </a>
                       <a
                         className="btn btn-sm"
                         href={`/api/v1/reports/${row.report.id}/download/pdf`}
-                        title="PDF Report"
+                        download
                       >
-                        <FileText size={12} />
+                        <FileText size={12} /> <Download size={11} /> PDF
                       </a>
                     </div>
                   </td>

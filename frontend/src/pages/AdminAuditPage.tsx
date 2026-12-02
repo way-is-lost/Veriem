@@ -1,15 +1,25 @@
-import { ShieldCheck } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { AuditChainVerifyResponse, AuditLogItem } from "../api/types";
 import { HashCell } from "../components/HashCell";
 import { IntegrityStatus } from "../components/IntegrityStatus";
+import { formatTimestamp } from "../utils/format";
+
+function formatDetailEntries(details: Record<string, unknown>): Array<[string, string]> {
+  return Object.entries(details).map(([k, v]) => {
+    const raw = typeof v === "string" ? v : JSON.stringify(v);
+    const short = raw.length > 28 && /^[0-9a-f-]{28,}$/i.test(raw) ? raw.slice(0, 12) : raw;
+    return [k, short];
+  });
+}
 
 export function AdminAuditPage() {
   const [items, setItems] = useState<AuditLogItem[]>([]);
   const [total, setTotal] = useState(0);
   const [actor, setActor] = useState("");
   const [outcome, setOutcome] = useState("");
+  const [expandedSeq, setExpandedSeq] = useState<number | null>(null);
   const [chainStatus, setChainStatus] = useState<AuditChainVerifyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,24 +68,24 @@ export function AdminAuditPage() {
 
       <div className="panel">
         <div className="panel-header" style={{ flexWrap: "wrap" }}>
-          <span className="panel-title">Append-Only Security Audit Log ({total})</span>
+          <span className="panel-title">{total} audit entries</span>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <input
               className="input"
-              style={{ width: 150 }}
+              style={{ width: 160 }}
               placeholder="Actor username"
               value={actor}
               onChange={(e) => setActor(e.target.value)}
             />
-            <select className="select" style={{ width: 130 }} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
-              <option value="">All Outcomes</option>
+            <select className="select" style={{ width: 135 }} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+              <option value="">All outcomes</option>
               <option value="success">success</option>
               <option value="denied">denied</option>
               <option value="failed">failed</option>
               <option value="alert">alert</option>
             </select>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => void verifyChain()}>
-              <ShieldCheck size={13} /> Verify Hash Chain
+              Verify Hash Chain
             </button>
           </div>
         </div>
@@ -85,44 +95,79 @@ export function AdminAuditPage() {
             <thead>
               <tr>
                 <th>Seq</th>
-                <th>Occurred (UTC)</th>
-                <th>Event Type</th>
+                <th>Timestamp</th>
+                <th>Event</th>
                 <th>Actor</th>
                 <th>Outcome</th>
                 <th>Entry Hash</th>
-                <th>Details</th>
+                <th>Summary</th>
               </tr>
             </thead>
             <tbody>
-              {items.map((row) => (
-                <tr key={row.seq}>
-                  <td className="mono tabular">{row.seq}</td>
-                  <td className="mono" style={{ whiteSpace: "nowrap" }}>
-                    {new Date(row.occurred_at).toISOString().replace("T", " ").slice(0, 19)}
-                  </td>
-                  <td className="mono">{row.event_type}</td>
-                  <td className="mono">{row.actor_username ? `@${row.actor_username}` : "—"}</td>
-                  <td>
-                    <span
-                      className={`badge ${
-                        row.outcome === "success"
-                          ? "badge-ok"
-                          : row.outcome === "alert"
-                            ? "badge-danger"
-                            : "badge-warn"
-                      }`}
+              {items.map((row) => {
+                const detailPairs = formatDetailEntries(row.details_json || {});
+                const hasDetails = detailPairs.length > 0;
+                const isExpanded = expandedSeq === row.seq;
+                return (
+                  <Fragment key={row.seq}>
+                    <tr
+                      className={hasDetails ? "row-clickable" : undefined}
+                      onClick={() => {
+                        if (hasDetails) setExpandedSeq(isExpanded ? null : row.seq);
+                      }}
                     >
-                      {row.outcome}
-                    </span>
-                  </td>
-                  <td>
-                    <HashCell value={row.entry_hash} chars={6} />
-                  </td>
-                  <td className="mono" style={{ fontSize: 11.5, color: "var(--text-secondary)", maxWidth: 320 }}>
-                    {JSON.stringify(row.details_json)}
-                  </td>
-                </tr>
-              ))}
+                      <td className="mono tabular">{row.seq}</td>
+                      <td className="mono" style={{ whiteSpace: "nowrap", color: "var(--text-secondary)" }}>
+                        {formatTimestamp(row.occurred_at)}
+                      </td>
+                      <td className="mono">{row.event_type}</td>
+                      <td className="mono">{row.actor_username ? `@${row.actor_username}` : "—"}</td>
+                      <td>
+                        {row.outcome === "success" ? (
+                          <span className="status-quiet">
+                            <span className="status-dot ok" />
+                            success
+                          </span>
+                        ) : (
+                          <span className={`badge ${row.outcome === "alert" ? "badge-danger" : "badge-warn"}`}>
+                            {row.outcome}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <HashCell value={row.entry_hash} chars={10} />
+                      </td>
+                      <td>
+                        {hasDetails ? (
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                            <div className="detail-chips">
+                              {detailPairs.slice(0, 4).map(([k, v]) => (
+                                <span key={k} className="detail-chip">
+                                  {k}={v}
+                                </span>
+                              ))}
+                            </div>
+                            <span style={{ color: "var(--text-muted)", flexShrink: 0 }}>
+                              {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                            </span>
+                          </div>
+                        ) : (
+                          <span style={{ color: "var(--text-muted)" }}>—</span>
+                        )}
+                      </td>
+                    </tr>
+                    {isExpanded && hasDetails && (
+                      <tr>
+                        <td colSpan={7} className="audit-drawer">
+                          <pre className="mono" style={{ margin: 0, fontSize: 11.5, overflowX: "auto" }}>
+                            {JSON.stringify(row.details_json, null, 2)}
+                          </pre>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -1,4 +1,4 @@
-"""Create an encrypted, integrity-manifested Varmint backup archive.
+"""Create an encrypted, integrity-manifested Veriem backup archive.
 
 Uses .local/keys/backup.key (separate from storage.key).
 Backs up PostgreSQL (via pg_dump over TLS verify-full) and encrypted .local/storage/*.enc blobs.
@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO_ROOT / "backend"))
 from app.core.config import Settings, get_settings  # noqa: E402
 from app.crypto.storage import load_aes256_key  # noqa: E402
 
-BACKUP_MAGIC = b"VARMINTBAK1\x00"  # 12 bytes + 12-byte nonce + ciphertext
+BACKUP_MAGIC = b"VERIEMBAK1\x00\x00"  # 12 bytes + 12-byte nonce + ciphertext
 
 
 def _pg_tool(bin_dir: str, name: str) -> str:
@@ -121,9 +121,9 @@ def create_backup(
 
     if output_path is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        output_path = backup_dir / f"varmint-backup-{db_name}-{stamp}.varmintbak"
+        output_path = backup_dir / f"veriem-backup-{db_name}-{stamp}.veriembak"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_out = output_path.with_suffix(".varmintbak.tmp")
+    tmp_out = output_path.with_suffix(".veriembak.tmp")
     with tmp_out.open("wb") as fh:
         fh.write(envelope)
         fh.flush()
@@ -133,7 +133,7 @@ def create_backup(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Create encrypted Varmint backup archive.")
+    parser = argparse.ArgumentParser(description="Create encrypted Veriem backup archive.")
     parser.add_argument("--database", default=None, help="Database name override.")
     parser.add_argument("--out", default=None, help="Output archive path.")
     args = parser.parse_args()

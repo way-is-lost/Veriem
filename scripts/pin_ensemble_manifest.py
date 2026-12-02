@@ -1,4 +1,4 @@
-"""Generate and pin SHA-256 checksums for Varmint's multi-model local ensemble into backend/ensemble_manifest.json."""
+"""Generate and pin SHA-256 checksums for Veriem's multi-model local ensemble into backend/ensemble_manifest.json."""
 from __future__ import annotations
 
 import argparse
@@ -83,7 +83,7 @@ def build_ensemble_manifest(models_root: Path, components: list[dict[str, str]] 
 
     return {
         "schema_version": 2,
-        "ensemble_name": "varmint/ensemble-commfor2026-raiw10",
+        "ensemble_name": "veriem/ensemble-commfor2026-raiw10",
         "ensemble_version": f"v2-{version_tag}",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "manifest_sha256": manifest_sha256,
@@ -92,7 +92,7 @@ def build_ensemble_manifest(models_root: Path, components: list[dict[str, str]] 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Pin SHA-256 checksums for Varmint detection ensemble.")
+    parser = argparse.ArgumentParser(description="Pin SHA-256 checksums for Veriem detection ensemble.")
     parser.add_argument("--models-root", default=str(REPO_ROOT / ".local" / "models"))
     parser.add_argument("--manifest-out", default=str(REPO_ROOT / "backend" / "ensemble_manifest.json"))
     args = parser.parse_args()

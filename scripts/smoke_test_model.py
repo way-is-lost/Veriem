@@ -1,4 +1,4 @@
-"""Offline smoke test for Varmint's configured local detector (Ensemble or Smaug)."""
+"""Offline smoke test for Veriem's configured local detector (Ensemble or Smaug)."""
 from __future__ import annotations
 
 import io

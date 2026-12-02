@@ -1,4 +1,4 @@
-"""RFC 8785 canonical JSON signing & X.509 verification for Varmint reports."""
+"""RFC 8785 canonical JSON signing & X.509 verification for Veriem reports."""
 from __future__ import annotations
 
 import base64
@@ -228,7 +228,7 @@ def verify_signed_envelope(
         eku_ext = leaf_cert.extensions.get_extension_for_oid(ExtensionOID.EXTENDED_KEY_USAGE).value
         ekus = set(eku_ext)
         if REPORT_SIGNING_EKU_OID not in ekus:
-            raise ValueError("Certificate lacks dedicated Varmint Report-Signing EKU (1.3.6.1.4.1.55555.1.1).")
+            raise ValueError("Certificate lacks dedicated Veriem Report-Signing EKU (1.3.6.1.4.1.55555.1.1).")
         if ExtendedKeyUsageOID.SERVER_AUTH in ekus or ExtendedKeyUsageOID.CLIENT_AUTH in ekus:
             raise ValueError("TLS authentication certificates are prohibited from signing reports.")
 

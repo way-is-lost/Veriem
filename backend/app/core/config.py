@@ -31,11 +31,11 @@ class Settings(BaseSettings):
     postgres_bin_dir: str = "C:/Program Files/PostgreSQL/18/bin"
     pghost: str = "127.0.0.1"
     pgport: int = 5433
-    pgdatabase: str = "varmint"
-    pgdatabase_test: str = "varmint_test"
-    pg_app_user: str = "varmint_app"
+    pgdatabase: str = "veriem"
+    pgdatabase_test: str = "veriem_test"
+    pg_app_user: str = "veriem_app"
     pg_app_password: str = ""
-    pg_migrator_user: str = "varmint_migrator"
+    pg_migrator_user: str = "veriem_migrator"
     pg_migrator_password: str = ""
     pg_superuser: str = "postgres"
     pg_superuser_password: str = ""
@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     session_idle_ttl_seconds: int = 3_600
     login_max_failures: int = 5
     login_lockout_seconds: int = 900
-    session_cookie_name: str = "__Host-varmint_session"
+    session_cookie_name: str = "__Host-veriem_session"
 
     verdict_very_likely_authentic_max: float = 15.0
     verdict_likely_authentic_max: float = 35.0
@@ -146,12 +146,12 @@ class Settings(BaseSettings):
 
     @property
     def app_db_url(self) -> str:
-        db = os.environ.get("VARMINT_DB_OVERRIDE", self.pgdatabase)
+        db = os.environ.get("VERIEM_DB_OVERRIDE") or os.environ.get("VARMINT_DB_OVERRIDE") or self.pgdatabase
         return self.build_db_url(self.pg_app_user, self.pg_app_password, db)
 
     @property
     def migrator_db_url(self) -> str:
-        db = os.environ.get("VARMINT_DB_OVERRIDE", self.pgdatabase)
+        db = os.environ.get("VERIEM_DB_OVERRIDE") or os.environ.get("VARMINT_DB_OVERRIDE") or self.pgdatabase
         return self.build_db_url(self.pg_migrator_user, self.pg_migrator_password, db)
 
     @property

@@ -21,12 +21,12 @@ from app.main import create_app  # noqa: E402
 def configure_test_db() -> Generator[None, None, None]:
     get_settings.cache_clear()
     cfg = get_settings()
-    os.environ["VARMINT_DB_OVERRIDE"] = cfg.pgdatabase_test
+    os.environ["VERIEM_DB_OVERRIDE"] = cfg.pgdatabase_test
     get_settings.cache_clear()
     reset_db_engine()
     yield
     reset_db_engine()
-    os.environ.pop("VARMINT_DB_OVERRIDE", None)
+    os.environ.pop("VERIEM_DB_OVERRIDE", None)
     get_settings.cache_clear()
 
 

@@ -100,7 +100,7 @@ class InferenceQueue:
         self._max_in_flight = max_workers + max_queue
         self._in_flight = 0
         self._lock = threading.Lock()
-        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="varmint-infer")
+        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="veriem-infer")
 
     @property
     def in_flight(self) -> int:

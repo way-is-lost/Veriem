@@ -63,7 +63,7 @@ def main() -> None:
         # 4. Login cleanly before rate-limit burst
         lr = c.post(
             f"{https_url}/api/v1/auth/login",
-            json={"username": "admin", "password": "VarmintAdmin!2026"},
+            json={"username": "admin", "password": "VeriemAdmin!2026"},
         )
         assert lr.status_code == 200, lr.text
         csrf = lr.json()["csrf_token"]

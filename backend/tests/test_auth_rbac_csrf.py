@@ -27,7 +27,7 @@ def test_login_cookie_flags_and_csrf_enforcement(client, seeded_users):
     assert len(csrf) == 64
 
     set_cookie = res.headers.get("set-cookie", "")
-    assert "__Host-varmint_session=" in set_cookie
+    assert f"{get_settings().session_cookie_name}=" in set_cookie
     assert "HttpOnly" in set_cookie
     assert "Secure" in set_cookie
     assert "SameSite=lax" in set_cookie.lower() or "samesite=lax" in set_cookie.lower()

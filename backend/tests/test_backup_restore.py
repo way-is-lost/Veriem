@@ -41,22 +41,22 @@ def test_encrypted_backup_and_full_restore_roundtrip(client, app, seeded_users, 
         assert up_res.status_code == 201
         upload_id = up_res.json()["id"]
 
-        # Create encrypted backup of varmint_test
+        # Create encrypted backup of test DB
         archive_path = backup_mod.create_backup(
             settings=settings,
             database=settings.pgdatabase_test,
-            output_path=backup_dir / "test.varmintbak",
+            output_path=backup_dir / "test.veriembak",
         )
         assert archive_path.exists()
         raw_archive = archive_path.read_bytes()
-        assert raw_archive.startswith(b"VARMINTBAK1\x00")
+        assert raw_archive.startswith(b"VERIEMBAK1\x00\x00")
         # Plaintext filename/SQL/PNG magic bytes must NOT appear unencrypted in archive
         assert b"backup_sample.png" not in raw_archive
         assert b"CREATE TABLE" not in raw_archive
         assert b"\x89PNG" not in raw_archive
 
         # Tampered backup archive is rejected before touching DB/storage
-        tampered_archive = tmp_path / "tampered.varmintbak"
+        tampered_archive = tmp_path / "tampered.veriembak"
         tampered_bytes = bytearray(raw_archive)
         tampered_bytes[-10] ^= 0xFF
         tampered_archive.write_bytes(bytes(tampered_bytes))

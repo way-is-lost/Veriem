@@ -1,4 +1,4 @@
-"""CLI tool to bootstrap the initial Varmint administrator account."""
+"""CLI tool to bootstrap the initial Veriem administrator account."""
 from __future__ import annotations
 
 import argparse
@@ -47,7 +47,7 @@ def bootstrap_admin(username: str, display_name: str, password: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Bootstrap the initial Varmint admin user.")
+    parser = argparse.ArgumentParser(description="Bootstrap the initial Veriem admin user.")
     parser.add_argument("--username", required=True)
     parser.add_argument("--display-name", default="Security Administrator")
     parser.add_argument("--password", default=None, help="Omit to prompt interactively.")

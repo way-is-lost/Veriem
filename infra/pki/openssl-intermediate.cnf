@@ -4,9 +4,9 @@ prompt             = no
 distinguished_name = req_distinguished_name
 
 [ req_distinguished_name ]
-O  = Varmint Internal
+O  = Veriem Internal
 OU = Security Infrastructure
-CN = Varmint Internal Intermediate CA
+CN = Veriem Internal Intermediate CA
 
 [ v3_intermediate_ca ]
 subjectKeyIdentifier   = hash

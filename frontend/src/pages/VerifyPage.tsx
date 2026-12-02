@@ -1,8 +1,10 @@
-import { CheckCircle2, FileCheck2, XCircle } from "lucide-react";
+import { CheckCircle2, FileCheck2, X, XCircle } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { VerifyCheckItem, VerifyReportResponse } from "../api/types";
+import { FileDropzone } from "../components/FileDropzone";
 import { IntegrityStatus } from "../components/IntegrityStatus";
+import { formatBytes } from "../utils/format";
 
 function CheckRow({ title, check }: { title: string; check: VerifyCheckItem | null }) {
   if (!check) {
@@ -10,7 +12,10 @@ function CheckRow({ title, check }: { title: string; check: VerifyCheckItem | nu
       <tr>
         <td style={{ fontWeight: 600 }}>{title}</td>
         <td>
-          <span className="badge">Not Checked</span>
+          <span className="status-quiet">
+            <span className="status-dot muted" />
+            Not Checked
+          </span>
         </td>
         <td style={{ color: "var(--text-muted)" }}>No image file submitted for hash comparison.</td>
       </tr>
@@ -36,15 +41,23 @@ function CheckRow({ title, check }: { title: string; check: VerifyCheckItem | nu
 }
 
 export function VerifyPage() {
+  const [jsonFileName, setJsonFileName] = useState<string | null>(null);
   const [jsonText, setJsonText] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<VerifyReportResponse | null>(null);
 
-  const onJsonFile = async (file: File | null) => {
+  const onJsonFiles = async (files: File[]) => {
+    const file = files[0];
     if (!file) return;
+    setJsonFileName(file.name);
     setJsonText(await file.text());
+  };
+
+  const onImageFiles = (files: File[]) => {
+    const file = files[0];
+    if (file) setImageFile(file);
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -66,19 +79,17 @@ export function VerifyPage() {
     <div className="split-grid">
       <form className="panel" onSubmit={onSubmit}>
         <div className="panel-header">
-          <span className="panel-title">Submit Signed Report JSON & Optional Image</span>
+          <span className="panel-title">Report & Image Input</span>
         </div>
-        <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div className="field">
-            <label className="field-label" htmlFor="verify-json-file">
-              Load Signed Report (.json)
-            </label>
-            <input
-              id="verify-json-file"
-              type="file"
+            <span className="field-label">Signed Report (.json)</span>
+            <FileDropzone
               accept="application/json,.json"
-              className="input"
-              onChange={(e) => void onJsonFile(e.target.files?.[0] ?? null)}
+              compact
+              title={jsonFileName ? `Loaded: ${jsonFileName}` : "Drop signed report JSON or click to select"}
+              rightMeta="Choose JSON"
+              onFiles={(files) => void onJsonFiles(files)}
             />
           </div>
 
@@ -89,45 +100,91 @@ export function VerifyPage() {
             <textarea
               id="verify-json-text"
               className="textarea"
-              rows={11}
+              rows={10}
               required
-              placeholder='{"schema_version":"1.0","payload":{...},"signature":{...}}'
+              placeholder="Paste a signed Veriem JSON report or drop a .json file above"
               value={jsonText}
               onChange={(e) => setJsonText(e.target.value)}
             />
           </div>
 
           <div className="field">
-            <label className="field-label" htmlFor="verify-image-file">
-              Original Image (optional, verifies SHA-256 match)
-            </label>
-            <input
-              id="verify-image-file"
-              type="file"
+            <span className="field-label">Original Image (optional, checks SHA-256 match)</span>
+            <FileDropzone
               accept="image/jpeg,image/png,image/webp"
-              className="input"
-              onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+              compact
+              title={imageFile ? `${imageFile.name} (${formatBytes(imageFile.size)})` : "Drop original image to compare SHA-256"}
+              rightMeta="Choose Image"
+              onFiles={onImageFiles}
             />
+            {imageFile && (
+              <div>
+                <span className="file-chip">
+                  <span className="mono">{imageFile.name}</span>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => setImageFile(null)}
+                    aria-label="Remove selected image"
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              </div>
+            )}
           </div>
 
           {error && <IntegrityStatus status="fail" message={error} />}
 
-          <button type="submit" className="btn btn-primary" disabled={verifying || !jsonText.trim()}>
-            <FileCheck2 size={14} /> {verifying ? "Verifying..." : "Verify Cryptographic Integrity"}
-          </button>
+          <div>
+            <button type="submit" className="btn btn-primary" disabled={verifying || !jsonText.trim()}>
+              <FileCheck2 size={14} /> {verifying ? "Verifying..." : "Verify Integrity"}
+            </button>
+          </div>
         </div>
       </form>
 
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title">Verification Result</span>
+          <span className="panel-title">Verification Breakdown</span>
         </div>
-        <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {!result ? (
-            <p style={{ color: "var(--text-muted)" }}>
-              Submit a signed Varmint JSON report to verify CA chain & dedicated signing EKU, canonical signature
-              integrity, and optional image SHA-256 digest.
-            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <p style={{ color: "var(--text-secondary)", fontSize: 12.5 }}>
+                Independent checks performed when you run verification:
+              </p>
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Check</th>
+                      <th>Expected Target</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ fontWeight: 500 }}>CA Chain & Signing EKU</td>
+                      <td style={{ color: "var(--text-muted)" }}>
+                        Cert chains to Internal Root CA with Report-Signing EKU (rejects TLS certs)
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 500 }}>Canonical Signature</td>
+                      <td style={{ color: "var(--text-muted)" }}>
+                        ECDSA-P256-SHA256 matches RFC 8785 canonical JSON payload
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 500 }}>Image SHA-256 Match</td>
+                      <td style={{ color: "var(--text-muted)" }}>
+                        Optional image digest matches signed payload record
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           ) : (
             <>
               <IntegrityStatus

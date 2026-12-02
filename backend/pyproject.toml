@@ -3,7 +3,7 @@ requires = ["setuptools>=75.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "varmint-backend"
+name = "veriem-backend"
 version = "0.1.0"
 description = "Internal Image Verification Service Backend"
 requires-python = ">=3.13"

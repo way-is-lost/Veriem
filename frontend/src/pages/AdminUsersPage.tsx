@@ -1,4 +1,4 @@
-import { KeyRound, UserPlus } from "lucide-react";
+import { Eye, EyeOff, KeyRound, UserPlus } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { AdminUserListItem, UserRole } from "../api/types";
@@ -14,10 +14,12 @@ export function AdminUsersPage() {
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
+  const [showNewPw, setShowNewPw] = useState(false);
   const [role, setRole] = useState<UserRole>("staff");
 
   const [resetTarget, setResetTarget] = useState<AdminUserListItem | null>(null);
   const [resetPw, setResetPw] = useState("");
+  const [showResetPw, setShowResetPw] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -102,12 +104,12 @@ export function AdminUsersPage() {
       {error && <IntegrityStatus status="fail" message={error} />}
       {statusMsg && <IntegrityStatus status="pass" message={statusMsg} />}
 
-      <div className="split-grid" style={{ gridTemplateColumns: "330px 1fr" }}>
+      <div className="split-grid" style={{ gridTemplateColumns: "340px 1fr" }}>
         <form className="panel" onSubmit={onCreate}>
           <div className="panel-header">
-            <span className="panel-title">Provision New Account</span>
+            <span className="panel-title">Provision Account</span>
           </div>
-          <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="panel-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div className="field">
               <label className="field-label" htmlFor="new-username">
                 Username
@@ -137,15 +139,25 @@ export function AdminUsersPage() {
               <label className="field-label" htmlFor="new-password">
                 Initial Password (min 12 chars)
               </label>
-              <input
-                id="new-password"
-                type="password"
-                className="input"
-                required
-                minLength={12}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="password-wrap">
+                <input
+                  id="new-password"
+                  type={showNewPw ? "text" : "password"}
+                  className="input"
+                  required
+                  minLength={12}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowNewPw((prev) => !prev)}
+                  aria-label={showNewPw ? "Hide password" : "Show password"}
+                >
+                  {showNewPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
             </div>
             <div className="field">
               <label className="field-label" htmlFor="new-role">
@@ -161,15 +173,17 @@ export function AdminUsersPage() {
                 <option value="admin">Admin</option>
               </select>
             </div>
-            <button type="submit" className="btn btn-primary">
-              <UserPlus size={14} /> Create Account
-            </button>
+            <div>
+              <button type="submit" className="btn btn-primary">
+                <UserPlus size={14} /> Create Account
+              </button>
+            </div>
           </div>
         </form>
 
         <div className="panel">
           <div className="panel-header">
-            <span className="panel-title">Provisioned Accounts ({users.length})</span>
+            <span className="panel-title">{users.length} accounts</span>
           </div>
           <div className="table-wrap">
             <table className="data-table">
@@ -193,12 +207,17 @@ export function AdminUsersPage() {
                       </div>
                     </td>
                     <td>
-                      <span className={`badge ${u.role === "admin" ? "badge-info" : ""}`}>{u.role}</span>
+                      <span className={u.role === "admin" ? "badge badge-info" : "status-quiet"}>{u.role}</span>
                     </td>
                     <td>
-                      <span className={`badge ${u.is_active ? "badge-ok" : "badge-danger"}`}>
-                        {u.is_active ? "Active" : "Disabled"}
-                      </span>
+                      {u.is_active ? (
+                        <span className="status-quiet">
+                          <span className="status-dot ok" />
+                          Active
+                        </span>
+                      ) : (
+                        <span className="badge badge-danger">Disabled</span>
+                      )}
                     </td>
                     <td className="mono tabular">{u.upload_count}</td>
                     <td className="mono tabular">{u.active_session_count}</td>
@@ -228,7 +247,7 @@ export function AdminUsersPage() {
                             setResetPw("");
                           }}
                         >
-                          <KeyRound size={12} /> Reset PW
+                          <KeyRound size={12} /> Reset Password
                         </button>
                       </div>
                     </td>
@@ -248,15 +267,25 @@ export function AdminUsersPage() {
                 <label className="field-label" htmlFor="reset-pw-input">
                   New Password for @{resetTarget.username} (min 12 chars)
                 </label>
-                <input
-                  id="reset-pw-input"
-                  type="password"
-                  className="input"
-                  minLength={12}
-                  required
-                  value={resetPw}
-                  onChange={(e) => setResetPw(e.target.value)}
-                />
+                <div className="password-wrap">
+                  <input
+                    id="reset-pw-input"
+                    type={showResetPw ? "text" : "password"}
+                    className="input"
+                    minLength={12}
+                    required
+                    value={resetPw}
+                    onChange={(e) => setResetPw(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowResetPw((prev) => !prev)}
+                    aria-label={showResetPw ? "Hide password" : "Show password"}
+                  >
+                    {showResetPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
               </div>
               <button type="submit" className="btn btn-primary">
                 Confirm Reset

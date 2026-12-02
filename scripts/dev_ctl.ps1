@@ -28,7 +28,7 @@ switch ($Action) {
         if (-not (Test-Path $NginxPid)) {
             Start-Process -FilePath $NginxBin -ArgumentList "-p", (Join-Path $LocalDir "nginx"), "-c", $NginxConf -WindowStyle Hidden
         }
-        Write-Output "Varmint services started: https://localhost:8443"
+        Write-Output "Veriem services started: https://localhost:8443"
     }
     "stop" {
         if (Test-Path $NginxPid) {
@@ -42,7 +42,7 @@ switch ($Action) {
         if (Test-Path (Join-Path $PgData "postmaster.pid")) {
             pg_ctl -D $PgData -m fast stop | Out-Null
         }
-        Write-Output "Varmint services stopped."
+        Write-Output "Veriem services stopped."
     }
     "status" {
         Write-Output ("PostgreSQL running: " + (Test-Path (Join-Path $PgData "postmaster.pid")))

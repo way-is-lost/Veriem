@@ -26,7 +26,7 @@ def generate_compliance_pdf(*, upload: Upload, report: Report, owner: User) -> b
     pdf.set_xy(14, 7)
     pdf.set_text_color(245, 247, 250)
     pdf.set_font("Helvetica", "B", 15)
-    pdf.cell(0, 7, "VARMINT FORENSIC VERIFICATION REPORT", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 7, "VERIEM FORENSIC VERIFICATION REPORT", new_x="LMARGIN", new_y="NEXT")
     pdf.set_x(14)
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(178, 188, 202)
@@ -153,7 +153,7 @@ def generate_compliance_pdf(*, upload: Upload, report: Report, owner: User) -> b
     pdf.multi_cell(
         0,
         4.5,
-        "Note: For machine-verifiable cryptographic verification against the Varmint Internal Root CA, "
+        "Note: For machine-verifiable cryptographic verification against the Veriem Internal Root CA, "
         "export and verify the companion Signed JSON report.",
     )
 

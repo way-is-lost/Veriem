@@ -81,7 +81,7 @@ def test_audit_hash_chain_and_db_immutability_triggers(client, seeded_users, db_
     db_session.add(report)
     db_session.commit()
 
-    # Even varmint_migrator is blocked by BEFORE UPDATE OR DELETE trigger
+    # Even migrator role is blocked by BEFORE UPDATE OR DELETE trigger
     with pytest.raises(DBAPIError):
         with migrator_engine.begin() as conn:
             conn.execute(text("UPDATE uploads SET original_filename = 'tampered.png'"))
@@ -98,7 +98,7 @@ def test_audit_hash_chain_and_db_immutability_triggers(client, seeded_users, db_
         with migrator_engine.begin() as conn:
             conn.execute(text("DELETE FROM audit_logs WHERE seq = 1"))
 
-    # varmint_app is additionally blocked by missing table UPDATE/DELETE privileges
+    # App runtime role is additionally blocked by missing table UPDATE/DELETE privileges
     with pytest.raises(DBAPIError):
         db_session.execute(text("UPDATE audit_logs SET outcome = 'tampered' WHERE seq = 1"))
     db_session.rollback()

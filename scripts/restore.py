@@ -1,4 +1,4 @@
-"""Decrypt, verify, and restore an encrypted Varmint backup archive.
+"""Decrypt, verify, and restore an encrypted Veriem backup archive.
 
 Verifies AES-256-GCM authentication tag (using .local/keys/backup.key) and
 SHA-256 checksums for every file in backup_manifest.json BEFORE touching the DB or storage.
@@ -30,7 +30,8 @@ from app.db.models import Upload  # noqa: E402
 from app.db.session import init_engine  # noqa: E402
 from app.services.audit import verify_audit_chain  # noqa: E402
 
-BACKUP_MAGIC = b"VARMINTBAK1\x00"
+BACKUP_MAGIC = b"VERIEMBAK1\x00\x00"
+LEGACY_BACKUP_MAGIC = b"VARMINTBAK1\x00"
 
 
 def _pg_tool(bin_dir: str, name: str) -> str:
@@ -55,14 +56,14 @@ def restore_backup(
         raise FileNotFoundError(f"Backup archive not found: {archive_path}")
 
     raw = archive_path.read_bytes()
-    if len(raw) < 24 or not raw.startswith(BACKUP_MAGIC):
-        raise ValueError("Invalid Varmint backup archive header.")
-
+    if len(raw) < 24 or raw[:12] not in (BACKUP_MAGIC, LEGACY_BACKUP_MAGIC):
+        raise ValueError("Invalid Veriem backup archive header.")
+    magic = raw[:12]
     nonce = raw[12:24]
     ciphertext = raw[24:]
     key = load_aes256_key(settings.backup_key_path)
     try:
-        tar_gz_bytes = AESGCM(key).decrypt(nonce, ciphertext, BACKUP_MAGIC)
+        tar_gz_bytes = AESGCM(key).decrypt(nonce, ciphertext, magic)
     except InvalidTag as exc:
         raise RuntimeError("Backup archive authentication tag failed (tampered or wrong backup key).") from exc
 
@@ -96,7 +97,7 @@ def restore_backup(
     db_name = database or settings.pgdatabase
     storage_dir = storage_dir_override or settings.storage_dir_path
 
-    # Close any open migrator/app connections cleanly, then run full schema+data restore as varmint_migrator
+    # Close any open migrator/app connections cleanly, then run full schema+data restore as migrator role
     pg_restore = _pg_tool(settings.postgres_bin_dir, "pg_restore")
     pg_env = os.environ.copy()
     pg_env.update({
@@ -129,7 +130,7 @@ def restore_backup(
     app_user = settings.pg_app_user
     if not app_user.replace("_", "").isalnum():
         raise ValueError(f"Unsafe app role name: {app_user}")
-    os.environ["VARMINT_DB_OVERRIDE"] = db_name
+    os.environ["VERIEM_DB_OVERRIDE"] = db_name
     migrator_engine = init_engine(settings, use_migrator=True)
     try:
         with migrator_engine.begin() as conn:
@@ -184,8 +185,8 @@ def restore_backup(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Restore encrypted Varmint backup archive.")
-    parser.add_argument("--archive", required=True, help="Path to .varmintbak file.")
+    parser = argparse.ArgumentParser(description="Restore encrypted Veriem backup archive.")
+    parser.add_argument("--archive", required=True, help="Path to .veriembak archive file.")
     parser.add_argument("--database", default=None, help="Target database name override.")
     parser.add_argument("--yes", action="store_true", help="Confirm destructive target restore.")
     args = parser.parse_args()

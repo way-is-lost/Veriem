@@ -206,7 +206,7 @@ class EnsembleDetector:
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
         manifest = verify_ensemble_manifest(models_root, manifest_path)
-        self.model_name = str(manifest.get("ensemble_name", "varmint/ensemble-commfor2026-raiw10"))
+        self.model_name = str(manifest.get("ensemble_name", "veriem/ensemble-commfor2026-raiw10"))
         self.model_version = str(manifest.get("ensemble_version", "v2-pinned"))[:40]
         self.manifest_sha256 = str(manifest["manifest_sha256"])
         self.device = "cpu"

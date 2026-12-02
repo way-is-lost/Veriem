@@ -1,47 +1,98 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type ThemeChoice = "system" | "github-light" | "catppuccin-latte" | "tokyo-night" | "kanagawa-dark";
-export type ResolvedTheme = "github-light" | "catppuccin-latte" | "tokyo-night" | "kanagawa-dark";
+export type ThemeChoice = "system" | "graphite-dark" | "obsidian-dark" | "light-neutral" | "warm-paper";
+export type ResolvedTheme = "graphite-dark" | "obsidian-dark" | "light-neutral" | "warm-paper";
 
-export const THEME_OPTIONS: {
+export interface ThemeOptionSpec {
   id: ThemeChoice;
   label: string;
   mode: string;
-  swatches: [string, string, string, string];
-}[] = [
+  preview: {
+    canvas: string;
+    surface: string;
+    sidebar: string;
+    border: string;
+    text: string;
+    muted: string;
+    accent: string;
+  };
+}
+
+export const THEME_OPTIONS: ThemeOptionSpec[] = [
   {
     id: "system",
-    label: "System (Auto)",
-    mode: "Follows OS light/dark",
-    swatches: ["#f6f8fa", "#0969da", "#1a1b26", "#7aa2f7"],
+    label: "System",
+    mode: "Matches your OS appearance",
+    preview: {
+      canvas: "#111214",
+      surface: "#18191c",
+      sidebar: "#f7f8f9",
+      border: "#2c2f36",
+      text: "#eceef2",
+      muted: "#707784",
+      accent: "#3b82f6",
+    },
   },
   {
-    id: "github-light",
-    label: "GitHub Light",
-    mode: "Light neutral",
-    swatches: ["#f6f8fa", "#ffffff", "#1f2328", "#0969da"],
+    id: "graphite-dark",
+    label: "Graphite",
+    mode: "Neutral charcoal dark",
+    preview: {
+      canvas: "#111214",
+      surface: "#18191c",
+      sidebar: "#151619",
+      border: "#2c2f36",
+      text: "#eceef2",
+      muted: "#707784",
+      accent: "#3b82f6",
+    },
   },
   {
-    id: "catppuccin-latte",
-    label: "Catppuccin Latte",
-    mode: "Warm daylight",
-    swatches: ["#eff1f5", "#fcfcfd", "#4c4f69", "#1e66f5"],
+    id: "obsidian-dark",
+    label: "Obsidian",
+    mode: "High-contrast carbon dark",
+    preview: {
+      canvas: "#0a0b0c",
+      surface: "#121316",
+      sidebar: "#0f1013",
+      border: "#262930",
+      text: "#f1f3f5",
+      muted: "#686f7c",
+      accent: "#60a5fa",
+    },
   },
   {
-    id: "tokyo-night",
-    label: "Tokyo Night",
-    mode: "Deep slate dark",
-    swatches: ["#16161e", "#1a1b26", "#c0caf5", "#7aa2f7"],
+    id: "light-neutral",
+    label: "Light",
+    mode: "Crisp neutral light",
+    preview: {
+      canvas: "#f7f8f9",
+      surface: "#ffffff",
+      sidebar: "#f1f3f5",
+      border: "#d8dee4",
+      text: "#171a1f",
+      muted: "#6e7683",
+      accent: "#2563eb",
+    },
   },
   {
-    id: "kanagawa-dark",
-    label: "Kanagawa Dark",
-    mode: "Warm charcoal dark",
-    swatches: ["#16161d", "#1f1f28", "#dcd7ba", "#7e9cd8"],
+    id: "warm-paper",
+    label: "Paper",
+    mode: "Warm stone light",
+    preview: {
+      canvas: "#f6f4f0",
+      surface: "#fdfcfa",
+      sidebar: "#eeebe4",
+      border: "#dbd6cc",
+      text: "#1f1d1a",
+      muted: "#78716c",
+      accent: "#1d4ed8",
+    },
   },
 ];
 
-const THEME_STORAGE_KEY = "varmint_theme";
+const THEME_STORAGE_KEY = "veriem_theme";
+const LEGACY_THEME_STORAGE_KEY = "varmint_theme";
 
 interface ThemeContextValue {
   choice: ThemeChoice;
@@ -51,18 +102,29 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function normalizeThemeChoice(val: string | null): ThemeChoice | null {
+  if (
+    val === "system" ||
+    val === "graphite-dark" ||
+    val === "obsidian-dark" ||
+    val === "light-neutral" ||
+    val === "warm-paper"
+  ) {
+    return val;
+  }
+  if (val === "tokyo-night") return "graphite-dark";
+  if (val === "kanagawa-dark") return "obsidian-dark";
+  if (val === "github-light") return "light-neutral";
+  if (val === "catppuccin-latte") return "warm-paper";
+  return null;
+}
+
 function readStoredTheme(): ThemeChoice {
   try {
-    const val = localStorage.getItem(THEME_STORAGE_KEY);
-    if (
-      val === "system" ||
-      val === "github-light" ||
-      val === "catppuccin-latte" ||
-      val === "tokyo-night" ||
-      val === "kanagawa-dark"
-    ) {
-      return val;
-    }
+    const val = normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY));
+    if (val) return val;
+    const legacy = normalizeThemeChoice(localStorage.getItem(LEGACY_THEME_STORAGE_KEY));
+    if (legacy) return legacy;
   } catch {
     // ignore storage errors
   }
@@ -71,9 +133,9 @@ function readStoredTheme(): ThemeChoice {
 
 function getSystemResolved(): ResolvedTheme {
   if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-    return "tokyo-night";
+    return "graphite-dark";
   }
-  return "github-light";
+  return "light-neutral";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -84,7 +146,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
     if (!mq) return;
     const onChange = (e: MediaQueryListEvent) => {
-      setSystemTheme(e.matches ? "tokyo-night" : "github-light");
+      setSystemTheme(e.matches ? "graphite-dark" : "light-neutral");
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -105,11 +167,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  return (
-    <ThemeContext.Provider value={{ choice, resolved, setChoice }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ choice, resolved, setChoice }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeContextValue {

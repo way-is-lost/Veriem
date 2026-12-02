@@ -33,6 +33,31 @@ export interface ReportSummary {
   signing_cert_serial: string;
   signing_cert_fingerprint_sha256: string;
   created_at: string;
+  content_domain?: string | null;
+  provenance?: {
+    c2pa_present?: boolean;
+    c2pa_signature_valid?: boolean;
+    c2pa_hash_valid?: boolean;
+    c2pa_tampered?: boolean;
+    c2pa_ai_asserted?: boolean;
+    verified_ai_provenance?: boolean;
+    digital_source_type?: string | null;
+    claim_generator?: string | null;
+    validation_errors?: string[];
+    raw_ai_markers?: string[];
+    exif_camera?: string | null;
+    watermark_truth?: string;
+  } | null;
+  signals?: {
+    commfor_frontier_2026_08_prob?: number;
+    raiw_v10_synthetic_prob?: number;
+    raiw_v10_provider?: string | null;
+    raiw_v10_provider_confidence?: number | null;
+    pixel_fusion_prob?: number;
+    models_agreed_ai?: boolean;
+    domain_metrics?: Record<string, unknown>;
+  } | null;
+  warnings?: string[];
 }
 
 export interface UploadRecordItem {

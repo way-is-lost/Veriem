@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import io
+import json
 import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from PIL import Image, ImageOps
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DBSession
 
@@ -34,6 +37,17 @@ router = APIRouter(prefix="/uploads", tags=["uploads"])
 
 
 def _to_upload_item(upload: Upload, report: Report, owner: User) -> UploadRecordItem:
+    det_meta: dict[str, object] = {}
+    try:
+        loaded = json.loads(report.canonical_payload or "{}")
+        if isinstance(loaded, dict) and isinstance(loaded.get("detection"), dict):
+            det_meta = loaded["detection"]
+    except Exception:
+        det_meta = {}
+
+    raw_warnings = det_meta.get("warnings")
+    warnings = [str(w) for w in raw_warnings] if isinstance(raw_warnings, list) else []
+
     return UploadRecordItem(
         id=upload.id,
         owner_id=upload.owner_id,
@@ -62,6 +76,10 @@ def _to_upload_item(upload: Upload, report: Report, owner: User) -> UploadRecord
             signing_cert_serial=report.signing_cert_serial,
             signing_cert_fingerprint_sha256=report.signing_cert_fingerprint_sha256,
             created_at=report.created_at,
+            content_domain=str(det_meta["content_domain"]) if det_meta.get("content_domain") is not None else None,
+            provenance=det_meta.get("provenance") if isinstance(det_meta.get("provenance"), dict) else None,
+            signals=det_meta.get("signals") if isinstance(det_meta.get("signals"), dict) else None,
+            warnings=warnings,
         ),
     )
 
@@ -360,6 +378,63 @@ def get_upload_image(
         headers={
             "Cache-Control": "no-store, private",
             "Pragma": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'",
+        },
+    )
+
+
+def _render_thumbnail_jpeg(plaintext: bytes) -> bytes:
+    with Image.open(io.BytesIO(plaintext)) as img:
+        img.load()
+        oriented = ImageOps.exif_transpose(img).convert("RGB")
+        oriented.thumbnail((128, 128), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        oriented.save(out, format="JPEG", quality=82)
+        return out.getvalue()
+
+
+@router.get("/{upload_id}/thumbnail")
+async def get_upload_thumbnail(
+    upload_id: uuid.UUID,
+    request: Request,
+    auth: AuthContext = Depends(require_auth),
+    db: DBSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    upload, _report, _owner = _fetch_authorized_record(db, upload_id, auth)
+    ip_addr = get_client_ip(request)
+    try:
+        plaintext = await asyncio.to_thread(
+            decrypt_and_verify_image,
+            storage_dir=settings.storage_dir_path,
+            storage_object_id=upload.storage_object_id,
+            upload_id=upload.id,
+            nonce_b64=upload.enc_nonce_b64,
+            expected_sha256_hex=upload.sha256_hex,
+            key_path=settings.storage_key_path,
+        )
+    except StorageIntegrityError as exc:
+        record_audit_event(
+            db,
+            event_type="integrity_mismatch",
+            outcome="alert",
+            actor_user_id=auth.user.id,
+            actor_username=auth.user.username,
+            target_type="upload",
+            target_id=upload.id,
+            ip_address=ip_addr,
+            details={"reason": str(exc), "storage_object_id": str(upload.storage_object_id)},
+        )
+        db.commit()
+        raise AppError(409, "integrity_mismatch", f"Stored image integrity check failed: {exc}") from exc
+
+    thumb_bytes = await asyncio.to_thread(_render_thumbnail_jpeg, plaintext)
+    return Response(
+        content=thumb_bytes,
+        media_type="image/jpeg",
+        headers={
+            "Cache-Control": "private, max-age=300",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'none'",
         },

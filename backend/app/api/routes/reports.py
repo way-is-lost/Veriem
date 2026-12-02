@@ -72,7 +72,7 @@ def download_report_json(
         content=body,
         media_type="application/json",
         headers={
-            "Content-Disposition": f'attachment; filename="varmint-report-{report.id}.json"',
+            "Content-Disposition": f'attachment; filename="veriem-report-{report.id}.json"',
             "Cache-Control": "no-store, private",
             "X-Content-Type-Options": "nosniff",
         },
@@ -112,7 +112,7 @@ def download_report_pdf(
         content=pdf_bytes,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="varmint-report-{report.id}.pdf"',
+            "Content-Disposition": f'attachment; filename="veriem-report-{report.id}.pdf"',
             "Cache-Control": "no-store, private",
             "X-Content-Type-Options": "nosniff",
         },

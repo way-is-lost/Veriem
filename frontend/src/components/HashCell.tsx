@@ -3,9 +3,10 @@ import { useState } from "react";
 
 export function HashCell({ value, chars = 12 }: { value: string; chars?: number }) {
   const [copied, setCopied] = useState(false);
-  const short = value.length > chars * 2 ? `${value.slice(0, chars)}...${value.slice(-6)}` : value;
+  const short = value.length > chars ? value.slice(0, chars) : value;
 
-  const copy = async () => {
+  const copy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
@@ -21,9 +22,9 @@ export function HashCell({ value, chars = 12 }: { value: string; chars?: number 
       <button
         type="button"
         className="icon-btn"
-        onClick={copy}
+        onClick={(e) => void copy(e)}
         aria-label={`Copy ${value}`}
-        title="Copy full hash"
+        title="Copy full SHA-256"
       >
         {copied ? <Check size={12} /> : <Copy size={12} />}
       </button>

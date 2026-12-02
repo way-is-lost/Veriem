@@ -1,4 +1,4 @@
-"""Comprehensive offline benchmark of Stage 0-3 detection candidates on Varmint's test corpus.
+"""Comprehensive offline benchmark of Stage 0-3 detection candidates on Veriem's test corpus.
 
 Evaluates:
 - Stage 0: Born-digital / screenshot / low-res heuristics

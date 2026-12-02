@@ -114,6 +114,10 @@ class ReportSummary(BaseModel):
     signing_cert_serial: str
     signing_cert_fingerprint_sha256: str
     created_at: datetime
+    content_domain: str | None = None
+    provenance: dict[str, Any] | None = None
+    signals: dict[str, Any] | None = None
+    warnings: list[str] = Field(default_factory=list)
 
 
 class UploadRecordItem(BaseModel):

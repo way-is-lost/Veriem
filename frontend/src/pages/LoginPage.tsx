@@ -1,4 +1,4 @@
-import { Lock, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
@@ -10,6 +10,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,16 +35,8 @@ export function LoginPage() {
   return (
     <div className="login-shell">
       <form className="login-card" onSubmit={onSubmit}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div className="brand-mark">
-            <ShieldCheck size={16} />
-          </div>
-          <div>
-            <h1 style={{ fontSize: 16, fontWeight: 600 }}>Varmint Image Verification</h1>
-            <p style={{ fontSize: 12, color: "var(--text-muted)" }}>
-              Internal forensic sign-in (admin-provisioned accounts only)
-            </p>
-          </div>
+        <div>
+          <h1 className="login-brand">Veriem</h1>
         </div>
 
         {error && <IntegrityStatus status="fail" message={error} />}
@@ -66,20 +59,33 @@ export function LoginPage() {
           <label className="field-label" htmlFor="login-password">
             Password
           </label>
-          <input
-            id="login-password"
-            type="password"
-            className="input"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <div className="password-wrap">
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              className="input"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+            </button>
+          </div>
         </div>
 
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          <Lock size={14} /> {submitting ? "Authenticating..." : "Sign in"}
-        </button>
+        <div>
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
+            {submitting ? "Signing in..." : "Sign in"}
+          </button>
+        </div>
       </form>
     </div>
   );
