@@ -124,6 +124,7 @@
 .app-shell.sidebar-collapsed .nav-item {
   justify-content: center;
   padding: 8px 0;
+  gap: 0;
 }
 
 .nav-item svg {
@@ -149,19 +150,44 @@
 }
 
 .nav-item.active {
-  background: var(--bg-hover);
+  background: var(--bg-active, rgba(255, 255, 255, 0.10));
   color: var(--text-primary);
 }
 
-.nav-item.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 5px;
-  bottom: 5px;
-  width: 2.5px;
-  border-radius: 2px;
-  background: var(--accent);
+.nav-item.active svg {
+  filter: brightness(1.5);
+  stroke-width: 2.4;
+}
+
+/* Themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .sidebar-footer {
@@ -237,7 +263,6 @@
 
 .page-content {
   padding: 20px 22px 32px;
-  max-width: 1360px;
   width: 100%;
   display: flex;
   flex-direction: column;
